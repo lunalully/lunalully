@@ -10,7 +10,11 @@ on:
       - "tools/build.py"
       - "tools/svgkit.py"
       - "tools/banner.py"
+      - "tools/pieces.py"
       - "tools/preview.py"
+      - "tools/validate.py"
+      - "tools/brand_icons.py"
+      - "tools/art/**"
       - ".github/workflows/telemetry.yml"
 
 permissions:
@@ -40,7 +44,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/fetch_telemetry.py
 
-      - name: Rebuild assets, README and preview pages
+      - name: Rebuild SVGs, README and GitHub-rendered preview
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python tools/build.py
           python tools/preview.py
@@ -50,7 +56,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets README.md data/telemetry.json preview/preview-dark.html preview/preview-light.html
+          git add assets README.md data/telemetry.json preview/github-rendered.html preview/preview-dark.html preview/preview-light.html
           if git diff --cached --quiet; then
             echo "Telemetry unchanged."
           else
