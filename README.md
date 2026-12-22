@@ -124,7 +124,7 @@ Technical experiments, security assessments, vulnerable environments and everyth
     <th align="center">FORKS</th>
   </tr>
   <tr>
-    <td align="center"><strong>598</strong></td>
+    <td align="center"><strong>604</strong></td>
     <td align="center"><strong>10</strong></td>
     <td align="center"><strong>122</strong></td>
     <td align="center"><strong>17</strong></td>
@@ -132,7 +132,7 @@ Technical experiments, security assessments, vulnerable environments and everyth
 </table>
 
 <p align="center">
-<img src="assets/telemetry.svg" width="846" alt="Charts from live GitHub data: 598 commits in the last 12 months across 53 weeks, and language share Python 43.3%, Go 33.7%, HTML 13.5%, CSS 6.5%, Shell 1.4%, Others 1.6%.">
+<img src="assets/telemetry.svg" width="846" alt="Charts from live GitHub data: 604 commits in the last 12 months across 53 weeks, and language share Python 43.3%, Go 33.7%, HTML 13.5%, CSS 6.5%, Shell 1.4%, Others 1.6%.">
 </p>
 
 <p align="center">
