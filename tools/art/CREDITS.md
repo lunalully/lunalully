@@ -1,33 +1,57 @@
-# Illustration credits & licenses
+# Art, icon & asset credits
 
-The two character illustrations embedded in the generated SVGs were sourced
-from the public internet (Wallhaven) and processed by `tools/make_art.py`
-(background removed with `rembg`/`isnet-anime`, palette-graded, resized and
-exported as WebP). **Copyright remains with the original artists /
-rightsholders** — these artworks are used here as fan-made artwork for a
-personal, non-commercial GitHub profile. If you plan to reuse this repository
-elsewhere, replace them with artwork you have rights to.
+This repository is a **personal, non-commercial GitHub profile**. Everything
+below was fetched from the public internet, then cut out / colour-graded /
+framed for the violet–magenta–cyan–green palette by the scripts in `tools/`.
+**Copyright and trademarks remain with the original artists and owners.**
+If you plan to reuse this repo elsewhere, replace third-party artwork with
+material you are licensed to use.
 
-| embedded asset | used in | source | notes |
+## Sourced illustrations (raster → embedded WebP/GIF)
+
+| local asset | used in | source | processing |
 | --- | --- | --- | --- |
-| `kunoichi.webp` | `assets/banner.svg` (hero) | <https://wallhaven.cc/w/q2x3w7> · Wallhaven uploader *Yukinoshita* | Fan art of Kuki Shinobu (*Genshin Impact*); Wallhaven tag credits artist **YUTOU**. Mirrored, background removed, colour-graded toward violet / neon-mint / magenta, cyan+magneta rim lights. |
-| `samurai.webp` | `assets/field-notes.svg` | <https://wallhaven.cc/w/961dd8> · original source: <https://www.pixiv.net/en/artworks/77688357> | *Fate* series fan art (blindfolded swordswoman with a crimson blade). Background removed, colour-graded toward crimson/magenta/violet, rim lights added. |
+| `tools/art/kunoichi.webp` | `assets/banner.svg` (hero, right) | <https://wallhaven.cc/w/q2x3w7> — fan art of Kuki Shinobu (*Genshin Impact*), Wallhaven uploader *Yukinoshita*, artist tag **YUTOU** | `rembg`/`isnet-anime` cut-out, mirrored, recoloured to neon-mint hair / electric-violet cloak / magenta tassels, cyan+violet+magenta rim light, WebP q90 (`make_art.py`) |
+| `tools/art/samurai.webp` | composed into `field-art.webp` | <https://wallhaven.cc/w/961dd8> — original: <https://www.pixiv.net/en/artworks/77688357> (*Fate* series fan art, blindfolded swordswoman with a crimson blade) | cut-out, brightened, crimson→neon red/magenta, violet+cyan rims, WebP (`make_art.py`) |
+| `tools/art/field-art.webp` | `assets/field-notes.svg` (05 // Field Notes) | background: <https://wallhaven.cc/w/we7qdr> — night street with lanterns & café sign (upscaled screenshot from *Spirited Away*, Studio Ghibli; uploader *Retrox*) + `samurai.webp` | 4.5:1 crop, warm lanterns→magenta / blues→violet grade, darkening, halo, vignette, scanlines; composite baked at 2x (1692×376), WebP q86 (`make_art.py field`) |
+| `tools/art/live-feed.gif` → `assets/live-feed.gif` | `README.md` (06 // Telemetry) | <https://i.pinimg.com/originals/39/27/78/392778c162da9945da5d7dae290a6ed1.gif> (Pinterest pin, 540×304, 29 frames, 90 ms, loop) | warm background→violet/magenta, reds→neon pink, mint hair/cyan energy preserved, regraded frames placed inside a generated HUD panel (464×292, 96 colours, 29 frames), `make_feed.py` |
 
-## Reproducing the processed files
+## Official tool logos (`tools/art/logos/*.png` → `assets/tech/*.svg`)
+
+| tool | logo source | notes |
+| --- | --- | --- |
+| Nuclei | `projectdiscovery/nuclei` → `static/nuclei-logo.png` (dev) | atom mark cropped from the official wordmark, tinted pale violet |
+| Subfinder | `projectdiscovery/subfinder` → `static/subfinder-logo.png` (dev) | official mark cropped, tinted cyan |
+| httpx | `projectdiscovery/httpx` → `static/httpx-logo.png` (dev) | official **X** mark cropped, cyan |
+| Katana | `projectdiscovery/katana` README banner (`user-images.githubusercontent.com/8293321/196779266-…png`) | official purple blade glyph from the wordmark |
+| ffuf | `ffuf/ffuf` → `_img/ffuf_run_logo_600.png` | official ffuf mascot cropped |
+| Caido | `caido/caido` → `brand/svg/white/logo_white.svg` / `brand/png/white/logo_white.png` | official white mark |
+| SQLMap | <https://sqlmap.org/sqlmap-tarsier.png> | official tarsier mascot |
+| Nmap | <https://nmap.org/images/sitelogo.png> | official eye mark cropped, purple backdrop removed |
+| Gobuster | <https://www.kali.org/tools/gobuster/images/gobuster-logo.svg> | official Gobuster globe/gopher-paws logo (Kali packaging) |
+| GNU Bash | Simple Icons `gnubash` (CC0) | official Bash hexagon mark, brand green `#4EAA25` |
+| Python, Go, C, JavaScript, PHP, OWASP ZAP, Docker, Git, GitHub | [Simple Icons](https://simpleicons.org) (CC0-1.0) | brand colours kept |
+| Burp Suite | custom neon bolt on orange tile (PortSwigger-style mark) | redrawn |
+| Linux | custom Tux penguin (vector) | redrawn |
+
+All other vector artwork — hero night scene (moon, pagoda, sakura, skyline,
+HUD rings, glitch typography), dividers, section badges, discipline / project /
+uplink icon chips, footer ornament — is original work generated by
+`tools/banner.py`, `tools/pieces.py` and `tools/svgkit.py`.
+
+## Fonts (SIL Open Font License 1.1, Google Fonts)
+
+Share Tech Mono, JetBrains Mono, Chakra Petch, Goldman, Russo One, Noto Sans JP
+(subset with 夢 生 き る).
+
+## Reproducing the processed art
 
 ```bash
-python3 -m pip install --user --break-system-packages rembg   # needs Pillow + numpy too
-python3 tools/make_art.py          # downloads sources if needed, writes tools/art/*.webp
-python3 tools/build.py             # embeds the WebP files as data URIs in the SVGs
+python3 -m pip install --user --break-system-packages rembg   # + Pillow, numpy, onnxruntime
+python3 tools/make_art.py        # downloads sources if needed -> kunoichi / samurai / field-art .webp
+python3 tools/make_feed.py       # pin.gif -> live-feed.gif  (pass the local pin.gif path if cached elsewhere)
+python3 tools/make_logos.py      # official logos -> tools/art/logos/*.png (needs the downloaded sources)
+python3 tools/build.py           # generates assets/** + README.md
 ```
 
-The generated WebP files are committed so a normal build only needs
-`fonttools`. Source files are not committed (only the processed cut-outs).
-
-## Everything else
-
-All other artwork (banner scene, moon, pagoda, sakura, skyline, torii, Fuji,
-badges, icons, charts, ornaments, carets) is original vector work generated
-from `tools/banner.py`, `tools/pieces.py` and `tools/svgkit.py`. Brand logos in
-`assets/tech/` come from [Simple Icons](https://simpleicons.org) (CC0-1.0) and
-custom redraws; all trademarks belong to their respective owners.
+The processed outputs are committed, so normal builds only need `fonttools`.

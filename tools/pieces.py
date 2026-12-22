@@ -31,17 +31,16 @@ from svgkit import (
     ICON_TERMINAL, ICON_UPLINK, ICON_WRENCH,
 )
 
-LANG_COLORS = {
-    "Python": VIOLET, "Go": GREEN, "HTML": ORANGE, "CSS": CYAN, "TypeScript": "#C4B5FD",
-    "Shell": MAGENTA, "JavaScript": "#FACC15", "C": "#94A3B8", "Others": "#5F6780",
-}
-LANG_FALLBACK = ["#818CF8", "#F472B6", "#2DD4BF", "#FBBF24"]
-
-
 def data_uri(relpath: str, mime: str) -> str:
     p = os.path.join(ART, relpath)
     with open(p, "rb") as fh:
         return f"data:{mime};base64," + base64.b64encode(fh.read()).decode("ascii")
+
+
+def logo_image(key: str, box: float, cx: float, cy: float) -> str:
+    """Embed a 96px transparent official logo PNG centred at (cx, cy)."""
+    uri = data_uri(f"logos/{key}.png", "image/png")
+    return f'<image href="{uri}" x="{n(cx - box / 2)}" y="{n(cy - box / 2)}" width="{n(box)}" height="{n(box)}" preserveAspectRatio="xMidYMid meet"/>' 
 
 
 # ===========================================================================
@@ -150,11 +149,7 @@ def tech_chip(c: Canvas, kind: str, x: float, y: float, s: float):
     elif kind == "go":
         art = base("#0D1622", "#00ADD8", 0.5, 0.18) + brand_art("go", lx - 0.3, ly + 0.2, inner + 0.6, "#3FB8F2")
     elif kind == "bash":
-        ts = s * 0.46
-        w1 = text_width(STM, ">", ts)
-        w2 = text_width(STM, "_", ts)
-        tx = cx - (w1 + w2 + 0.6) / 2
-        art = base("#11131C", "#8B93A8", 0.5, 0.1) + c.text(STM, tx, cy + ts * 0.35, ">", ts, TEXT) + c.text(STM, tx + w1 + 0.6, cy + ts * 0.35, "_", ts, GREEN)
+        art = base("#0D2216", "#4EAA25", 0.55, 0.2) + brand_art("gnubash", lx - 0.3, ly - 0.3, inner + 0.6, "#4EAA25")
     elif kind == "c":
         art = base("#1B1118", "#EF5B63", 0.5, 0.16) + brand_art("c", lx, ly, inner, "#F0626A")
     elif kind == "javascript":
@@ -169,37 +164,22 @@ def tech_chip(c: Canvas, kind: str, x: float, y: float, s: float):
         )
         art = rect(x, y, s, s, r, fill="#FF6633") + rect(x, y, s, s, r, fill="none", stroke="#FFD0B8", sw=1.0, opacity=0.55) + bolt
     elif kind == "caido":
-        k = s / 28
-        star = (
-            f"M {n(cx)} {n(cy - 8.2 * k)} L {n(cx + 1.9 * k)} {n(cy - 1.9 * k)} L {n(cx + 8.2 * k)} {n(cy)} "
-            f"L {n(cx + 1.9 * k)} {n(cy + 1.9 * k)} L {n(cx)} {n(cy + 8.2 * k)} L {n(cx - 1.9 * k)} {n(cy + 1.9 * k)} "
-            f"L {n(cx - 8.2 * k)} {n(cy)} L {n(cx - 1.9 * k)} {n(cy - 1.9 * k)} Z"
-        )
-        art = base("#12131C", "#C4B5FD", 0.55, 0.12) + circle(cx, cy, 9.0 * k, fill="none", stroke=TEXT, sw=1.5 * k) + path(star, fill=TEXT) + circle(cx, cy, 1.4 * k, fill=BG2)
+        art = base("#101018", "#C4B5FD", 0.6, 0.14) + logo_image("caido", 20.5, cx, cy)
     elif kind == "zap":
         art = base("#0A1A2C", "#2E9BFF", 0.55, 0.2) + brand_art("zap", lx - 0.3, ly - 0.3, inner + 0.6, "#3FA9FF")
-    elif kind in ("sqlmap", "nuclei", "nmap", "subfinder", "httpx", "katana", "ffuf", "gobuster"):
+    elif kind in ("nuclei", "subfinder", "httpx", "katana", "ffuf", "sqlmap", "nmap", "gobuster"):
         conf = {
-            "sqlmap": ("S", "#FF5A6A", "#23111A", None),
-            "nuclei": ("N", "#7CC4FF", "#0F2140", None),
-            "nmap": ("N", "#39FF88", "#0B241C", "radar"),
-            "subfinder": ("S", "#59B8FF", "#0D1E32", None),
-            "httpx": ("h", "#7CD8FF", "#0E2434", "bars"),
-            "katana": ("K", "#F2EEF8", "#17141F", "slash"),
-            "ffuf": ("f", "#E0B0FF", "#1B1230", None),
-            "gobuster": ("G", "#39FFD0", "#0A2424", None),
+            "nuclei": ("#130F24", VIOLET, 0.62, 0.2, 20.5),
+            "subfinder": ("#0C1B2A", CYAN, 0.55, 0.18, 20.5),
+            "httpx": ("#0C1D2A", CYAN, 0.55, 0.18, 19.5),
+            "katana": ("#161029", VIOLET, 0.62, 0.2, 21.5),
+            "ffuf": ("#0C1E28", CYAN, 0.55, 0.16, 21.0),
+            "sqlmap": ("#22140E", ORANGE, 0.55, 0.16, 20.5),
+            "nmap": ("#0C1C28", CYAN, 0.55, 0.18, 21.5),
+            "gobuster": ("#0C1B2A", CYAN, 0.55, 0.18, 21.0),
         }[kind]
-        ch, col, bgc, deco = conf
-        ts = s * 0.52
-        tw = text_width(CHAKRA, ch, ts)
-        art = base(bgc, col, 0.55, 0.2) + c.text(CHAKRA, x + (s - tw) / 2, y + s * 0.64, ch, ts, col)
-        if deco == "radar":
-            art += circle(x + s * 0.74, y + s * 0.25, s * 0.065, fill=col)
-            art += circle(x + s * 0.74, y + s * 0.25, s * 0.13, fill="none", stroke=col, sw=1, opacity=0.55)
-        elif deco == "bars":
-            art += path(f"M {n(x + s * 0.69)} {n(y + s * 0.25)} l 2.0 2.0 l -2.0 2.0 M {n(x + s * 0.79)} {n(y + s * 0.25)} l 2.0 2.0 l -2.0 2.0", stroke=col, sw=1.2, opacity=0.85)
-        elif deco == "slash":
-            art += path(f"M {n(x + s * 0.64)} {n(y + s * 0.21)} L {n(x + s * 0.85)} {n(y + s * 0.21)}", stroke=VIOLET, sw=1.8, opacity=0.95)
+        bgc, col, sop, tone, box = conf
+        art = base(bgc, col, sop, tone) + logo_image(kind, box, cx, cy)
     elif kind == "linux":
         k = s / 30
         peng = (
@@ -245,20 +225,14 @@ def build_tech_icons():
         c.save(f"tech/{slug}.svg")
 
 
-def build_lang_dots(items):
-    # remove stale dots
-    tdir = os.path.join(os.path.dirname(ART), "..", "assets", "tech")
-    os.makedirs(tdir, exist_ok=True)
-    for fn in os.listdir(tdir):
-        if fn.startswith("dot-"):
-            os.remove(os.path.join(tdir, fn))
-    for i, it in enumerate(items):
-        color = LANG_COLORS.get(it["name"]) or LANG_FALLBACK[i % len(LANG_FALLBACK)]
-        c = Canvas(12, 12, f"{it['name']} color")
+def build_dots():
+    """Small coloured status dots used in the focus chips under the hero."""
+    dots = {"violet": VIOLET, "green": GREEN, "orange": ORANGE, "magenta": MAGENTA}
+    for name, color in dots.items():
+        c = Canvas(12, 12, f"{name} dot")
         c.add(circle(6, 6, 5.2, fill=color, opacity=0.28))
         c.add(circle(6, 6, 3.5, fill=color))
-        slug = it["name"].lower().replace(" ", "-")
-        c.save(f"tech/dot-{slug}.svg")
+        c.save(f"dot-{name}.svg")
 
 
 # ===========================================================================
@@ -268,212 +242,38 @@ def build_field_notes():
     Wc, Hc = 846, 188
     c = Canvas(
         Wc, Hc,
-        "Field notes illustration — neon torii gate and Mount Fuji line-art, the vertical inscription 生きる, and a blindfolded swordswoman holding a crimson neon blade",
+        "Field notes — neon night street with shrine lanterns and a café sign, with a blindfolded swordswoman holding a crimson neon blade",
     )
     c.d(f'<clipPath id="fnClip"><rect x="0.5" y="0.5" width="{Wc - 1}" height="{Hc - 1}" rx="10"/></clipPath>')
-    bg = c.lingrad("fnBg", [(0, "#0C0C18"), (0.5, "#090A11"), (1, BG)], 0, 0, 1, 1)
-    c.d('<radialGradient id="fnHazeL" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#A855F7" stop-opacity="0.22"/><stop offset="1" stop-color="#A855F7" stop-opacity="0"/></radialGradient>')
-    c.d('<radialGradient id="fnHazeR" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#E040FB" stop-opacity="0.34"/><stop offset="0.55" stop-color="#A855F7" stop-opacity="0.12"/><stop offset="1" stop-color="#E040FB" stop-opacity="0"/></radialGradient>')
-    c.d('<radialGradient id="fnVign" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#08090D" stop-opacity="0.88"/><stop offset="0.62" stop-color="#08090D" stop-opacity="0.45"/><stop offset="1" stop-color="#08090D" stop-opacity="0"/></radialGradient>')
-    c.d('<linearGradient id="fnFadeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08090D" stop-opacity="0"/><stop offset="1" stop-color="#08090D" stop-opacity="0.92"/></linearGradient>')
-
+    uri = data_uri("field-art.webp", "image/webp")
     out = ['<g clip-path="url(#fnClip)">']
-    out.append(rect(0, 0, Wc, Hc, fill=bg))
-    # blueprint grid fading in from edges
-    grid = []
-    for gx in range(24, Wc, 24):
-        grid.append(line(gx, 0, gx, Hc, VIOLET, 0.7, 0.05, cap="butt"))
-    for gy in range(14, Hc, 24):
-        grid.append(line(0, gy, Wc, gy, CYAN, 0.7, 0.04, cap="butt"))
-    out.append("".join(grid))
-    out.append(ellipse(170, 104, 220, 100, fill="url(#fnHazeL)"))
-    out.append(ellipse(744, 96, 180, 130, fill="url(#fnHazeR)"))
-
-    # ---- line-art scene (left) ----
-    VP = "#B98CFF"
-    scene = []
-    # horizon / mist
-    scene.append(line(28, 158, 470, 158, VIOLET, 1.0, 0.4, dash="1 4"))
-    scene.append(line(40, 166, 250, 166, VIOLET, 0.9, 0.25, dash="1 5"))
-    scene.append(line(300, 170, 520, 170, CYAN, 0.9, 0.24, dash="1 5"))
-    # big HUD sun ring
-    scene.append(circle(408, 56, 30, fill="none", stroke=MAGENTA, sw=1.5, opacity=0.75))
-    scene.append(circle(408, 56, 38, fill="none", stroke=MAGENTA, sw=0.9, opacity=0.35, extra=' stroke-dasharray="3 6"'))
-    scene.append(circle(408, 56, 22, fill="none", stroke=ORANGE, sw=0.9, opacity=0.45, extra=' stroke-dasharray="14 6"'))
-    # torii gate centered at cx=138
-    cx = 140
-    gate = (
-        f"M {cx - 76} 41 C {cx - 52} 36.5 {cx - 26} 34.8 {cx} 34.8 C {cx + 26} 34.8 {cx + 52} 36.5 {cx + 76} 41 "
-        f"L {cx + 70} 51.6 C {cx + 46} 47.6 {cx + 23} 46.2 {cx} 46.2 C {cx - 23} 46.2 {cx - 46} 47.6 {cx - 70} 51.6 Z"
-    )
-    scene.append(path(gate, fill="#0C0A18", stroke=VP, sw=2.0))
-    scene.append(path(f"M {cx - 76} 41 C {cx - 52} 36.5 {cx - 26} 34.8 {cx} 34.8", stroke=CYAN, sw=1.1, opacity=0.55))
-    scene.append(line(cx - 58, 62.5, cx + 58, 62.5, VP, 2.2))
-    scene.append(line(cx - 9, 46.4, cx - 9, 62.5, VP, 1.8))
-    scene.append(line(cx + 9, 46.4, cx + 9, 62.5, VP, 1.8))
-    scene.append(line(cx - 44, 50.5, cx - 44, 142, VP, 2.6))
-    scene.append(line(cx + 44, 50.5, cx + 44, 142, VP, 2.6))
-    scene.append(line(cx - 52, 142, cx - 36, 142, VP, 2.4))
-    scene.append(line(cx + 36, 142, cx + 52, 142, VP, 2.4))
-    scene.append(line(cx - 2.4, 34.8, cx - 2.4, 25.5, VP, 1.7))
-    scene.append(line(cx + 2.4, 34.8, cx + 2.4, 25.5, VP, 1.7))
-    scene.append(line(cx - 7, 25.5, cx + 7, 25.5, VP, 1.7))
-    scene.append(path(f"M {cx} 17 l 3 5 h -6 Z", fill=MAGENTA))
-    scene.append(line(cx - 44, 126, cx + 44, 126, VP, 1.2, 0.55))
-    # mount fuji
-    fuji = "M 252 152 L 292 74 L 300 82 L 310 72 L 320 84 L 330 76 L 372 152 Z"
-    scene.append(path(fuji, fill="#0D0B18", stroke=VP, sw=2.0))
-    scene.append(path("M 292 74 L 300 82 L 310 72 L 320 84 L 330 76 L 324.5 92 L 316 86 L 307 95 L 298 88 L 290 92 Z", fill="none", stroke=CYAN, sw=1.4, opacity=0.75))
-    scene.append(path("M 307 104 C 304 120 302 134 300 148 M 322 106 C 326 122 330 136 334 148", fill="none", stroke=VP, sw=1.1, opacity=0.45))
-    # stars / crosses
-    for (sx, sy, r_, col) in [(38, 40, 2.4, VP), (222, 32, 2.0, CYAN), (238, 96, 1.8, VP), (64, 118, 1.8, MAGENTA), (356, 26, 2.0, VP), (452, 112, 1.6, CYAN), (206, 128, 1.5, VP)]:
-        scene.append(path(f"M {sx - r_} {sy} H {sx + r_} M {sx} {sy - r_} V {sy + r_}", stroke=col, sw=1.0, opacity=0.6))
-    out.append(glow(c, "".join(scene), 2.8, 0.55))
-    out.append("".join(scene))
-    # 生きる inscription
-    kj = []
-    for ch, ky in zip("生きる", [70, 96, 122]):
-        kj.append(c.text(CJK, 480, ky, ch, 19.5, VIOLET_HI, ls=0))
-    out.append(glow(c, "".join(kj), 3.2, 0.55))
-    out.append("".join(kj))
-    # small prompt & HUD marks
-    out.append(c.text(STM, 22, 30, ">_", 11.5, GREEN, ls=0.4))
-    out.append(c.text(STM, 520, 30, "// FIELD.LOG", 8.4, "#7C86A2", ls=1.6))
-    out.append(line(604, 27, 636, 27, VIOLET, 1.0, 0.5, cap="butt"))
-
-    # ---- swordswoman (right) ----
-    img_h = 220
-    img_w = round(img_h * 394 / 460)
-    ix = Wc - img_w - 10
-    iy = -14
-    halo = c.radgrad("fnCharHalo", [(0, MAGENTA, 0.5), (0.5, VIOLET_DEEP, 0.28), (1, BG, 0)], 0.5, 0.5, 0.5)
-    out.append(ellipse(ix + img_w * 0.5, 96, 150, 130, fill=halo))
-    arcs = (
-        circle(ix + img_w * 0.48, 88, 82, fill="none", stroke=CYAN, sw=1.1, opacity=0.42, extra=' stroke-dasharray="42 16 8 22" transform="rotate(-46 %d 88)"' % int(ix + img_w * 0.48))
-        + circle(ix + img_w * 0.48, 88, 96, fill="none", stroke=VIOLET, sw=0.9, opacity=0.32, extra=' stroke-dasharray="3 9"')
-        + path(f"M {ix + 12} 36 l -12 -10 M {ix + 8} 54 l -16 -4", stroke=MAGENTA, sw=1.8, opacity=0.8)
-    )
-    out.append(glow(c, arcs, 2.4, 0.45))
-    out.append(arcs)
-    # soft vignette so she emerges from the line-art night (no hard vertical seam)
-    out.append(ellipse(ix + img_w * 0.5 + 12, 98, 190, 132, fill="url(#fnVign)"))
-    uri = data_uri("samurai.webp", "image/webp")
-    out.append(f'<image href="{uri}" x="{ix}" y="{iy}" width="{img_w}" height="{img_h}" preserveAspectRatio="xMidYMid meet"/>')
-    out.append(rect(560, 124, 286, 64, fill="url(#fnFadeB)"))
-
-    # scanlines + frame
-    c.d('<pattern id="fnScan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#A855F7" opacity="0.05"/></pattern>')
+    out.append(f'<image href="{uri}" x="0" y="0" width="{Wc}" height="{Hc}" preserveAspectRatio="xMidYMid slice"/>')
+    # ultra-subtle scanlines to tie the raster into the interface
+    c.d('<pattern id="fnScan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#A855F7" opacity="0.055"/></pattern>')
     out.append(rect(0, 0, Wc, Hc, fill="url(#fnScan)"))
-    out.append(rect(0.5, 0.5, Wc - 1, Hc - 1, 10, fill="none", stroke=VIOLET, sw=1.0, opacity=0.34))
-    # HUD corner brackets
+    # bottom HUD strip tick ruler
+    ticks = []
+    for i, tx in enumerate(range(560, 800, 16)):
+        ticks.append(rect(tx, 177, 1.2, 3.4 if i % 4 else 5.4, 0.6, fill=CYAN if i % 4 == 0 else VIOLET, opacity=0.55))
+    out.append("".join(ticks))
+    # frame + corner brackets + labels
+    out.append(rect(0.5, 0.5, Wc - 1, Hc - 1, 10, fill="none", stroke=VIOLET, sw=2.0, opacity=0.28, extra=f' filter="url(#{c.ensure_blur(3)})"'))
+    out.append(rect(0.5, 0.5, Wc - 1, Hc - 1, 10, fill="none", stroke=VIOLET, sw=1.0, opacity=0.42))
     br = (
-        path("M 12 36 V 18 Q 12 12 18 12 H 40", stroke=CYAN, sw=1.8, opacity=0.85, join="round")
-        + path("M 834 150 V 170 Q 834 176 828 176 H 802", stroke=MAGENTA, sw=1.8, opacity=0.8, join="round")
-        + rect(10.4, 10.4, 4, 4, 1, fill=MAGENTA, opacity=0.9)
+        path("M 12 36 V 18 Q 12 12 18 12 H 40", stroke=CYAN, sw=1.9, opacity=0.9, join="round")
+        + path("M 834 150 V 170 Q 834 176 828 176 H 802", stroke=MAGENTA, sw=1.9, opacity=0.85, join="round")
+        + rect(10.4, 10.4, 4, 4, 1, fill=MAGENTA, opacity=0.95)
     )
     out.append(glow(c, br, 2.4, 0.45))
     out.append(br)
+    hud = c.text(STM, 22, 30, ">_", 11.5, GREEN, ls=0.4)
+    hud += c.text(STM, 520, 30, "// FIELD.LOG", 8.6, "#B4BDD4", ls=1.7)
+    hud += line(604, 27, 638, 27, CYAN, 1.1, 0.7, cap="butt")
+    hud += circle(646, 27, 2.0, fill=MAGENTA, opacity=0.9)
+    out.append(hud)
     out.append("</g>")
     c.add(*out)
     c.save("field-notes.svg")
-
-
-# ===========================================================================
-# telemetry charts (no text — numbers & labels are real text in README)
-# ===========================================================================
-def chart_colors(items):
-    colors = []
-    for i, it in enumerate(items):
-        colors.append(LANG_COLORS.get(it["name"]) or LANG_FALLBACK[i % len(LANG_FALLBACK)])
-    return colors
-
-
-def build_telemetry(data: dict):
-    Wc, Hc = 846, 164
-    act, langs = data["activity"], data["languages"]
-    c = Canvas(
-        Wc, Hc,
-        "Telemetry charts: 53-week contribution sparkline and language share donut",
-    )
-    # two panels: left 0..500, right 516..846
-    def panel(x, w, color):
-        gid = c.lingrad(c.new_id("tp"), [(0, color, 0.14), (0.55, color, 0.03), (1, color, 0.0)], 0, 0, 1, 1)
-        parts = [
-            rect(x, 0.5, w, Hc - 1, 10, fill=PANEL),
-            rect(x, 0.5, w, Hc - 1, 10, fill=gid),
-            rect(x, 0.5, w, Hc - 1, 10, fill="none", stroke=color, sw=1.0, opacity=0.5),
-            rect(x + 14, 1.2, w - 28, 0.9, 0.45, fill="#FFFFFF", opacity=0.12),
-        ]
-        return "".join(parts)
-
-    c.add(panel(0, 500, VIOLET))
-    c.add(panel(516, 330, CYAN))
-
-    # ---------- left: activity sparkline ----------
-    weeks = act["weeks"][-53:]
-    mx = max(weeks) or 1
-    bx0, bx1 = 22, 480
-    base_y, max_h = 134.0, 84.0
-    pitch = (bx1 - bx0) / 53
-    bw = pitch * 0.64
-    # grid
-    for gy, op in [(50, 0.3), (78, 0.22), (106, 0.16), (base_y, 0.5)]:
-        c.add(line(bx0 - 4, gy, bx1 + 4, gy, MUTED, 0.9, op, cap="butt", dash="1 4"))
-    c.add(line(bx0 - 4, base_y, bx1 + 4, base_y, VIOLET, 1.1, 0.65, cap="butt"))
-    c.d('<linearGradient id="actBar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6D28D9"/><stop offset="0.62" stop-color="#A855F7"/><stop offset="1" stop-color="#D4B0FF"/></linearGradient>')
-    bars = []
-    for i, val in enumerate(weeks):
-        if val <= 0:
-            # tiny baseline tick keeps the weekly rhythm visible
-            bars.append(rect(bx0 + i * pitch + pitch * 0.18, base_y - 1.6, bw, 1.6, 0.6, fill=VIOLET_DEEP, opacity=0.5))
-            continue
-        h = max(2.4, (val / mx) ** 0.62 * max_h)
-        x = bx0 + i * pitch + (pitch - bw) / 2
-        col = "url(#actBar)"
-        if val == mx:
-            col = MAGENTA
-        elif i == len(weeks) - 1:
-            col = GREEN
-        bars.append(rect(x, base_y - h, bw, h, 1.0, fill=col))
-    c.add("".join(bars))
-    # taller bar glow + peak / latest markers
-    peak_i = weeks.index(mx)
-    px = bx0 + peak_i * pitch + pitch / 2
-    c.add(path(f"M {n(px)} {n(base_y - max_h - 10)} l 3.4 3.4 -3.4 3.4 -3.4 -3.4 Z", fill=MAGENTA))
-    lx = bx0 + (len(weeks) - 1) * pitch + pitch / 2
-    c.add(circle(lx, base_y + 9, 2.3, fill=GREEN))
-    # HUD corner ticks of the panel
-    c.add(path("M 10 22 V 12 H 20 M 480 152 H 490 V 142", stroke=VIOLET, sw=1.1, opacity=0.55))
-    c.add(path("M 14 14 h 6 M 484 150 h -6", stroke=CYAN, sw=1.4, opacity=0.6))
-
-    # ---------- right: language donut ----------
-    items = langs["items"]
-    total = langs["total_bytes"]
-    cols = chart_colors(items)
-    cx, cy, r, sw = 590, 86, 40, 15
-    circ = 2 * math.pi * r
-    off = 0.0
-    c.add(circle(cx, cy, r, fill="none", stroke="#1A1C2A", sw=sw))
-    for it, col in zip(items, cols):
-        frac = it["bytes"] / total
-        seg = frac * circ
-        gap = min(2.2, max(1.0, seg * 0.2))
-        dash = max(0.4, seg - gap)
-        c.add(circle(cx, cy, r, fill="none", stroke=col, sw=sw, extra=f' stroke-dasharray="{n(dash)} {n(circ - dash)}" stroke-dashoffset="{n(-off)}" transform="rotate(-90 {cx} {cy})"'))
-        off += seg
-    # HUD rings and center mark
-    c.add(circle(cx, cy, r + 13, fill="none", stroke=CYAN, sw=0.9, opacity=0.4, extra=' stroke-dasharray="2 6"'))
-    c.add(circle(cx, cy, r + 19, fill="none", stroke=VIOLET, sw=1.0, opacity=0.35, extra=' stroke-dasharray="30 12 6 12"'))
-    c.add(circle(cx, cy, 18, fill="none", stroke=VIOLET, sw=1.0, opacity=0.55))
-    c.add(circle(cx, cy, 3.2, fill=VIOLET))
-    c.add(circle(cx, cy, 7.5, fill="none", stroke=MAGENTA, sw=1.1, opacity=0.7))
-    # bar ticks column (visual rhythm, mirrors legend rows)
-    for i in range(len(items)):
-        yy = 38 + i * 15.5
-        c.add(rect(666, yy - 2.2, 10 + (i * 5) % 14, 4.4, 1.6, fill=cols[i], opacity=0.8))
-    c.add(path("M 824 146 H 836 V 134", stroke=CYAN, sw=1.1, opacity=0.5))
-    c.add(path("M 522 14 h 6 M 520 22 V 12 H 530", stroke=VIOLET, sw=1.1, opacity=0.5))
-    c.save("telemetry.svg")
 
 
 # ===========================================================================

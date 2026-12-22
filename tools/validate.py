@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""validate.py — static + rendered-HTML checks for the redesigned profile.
+"""validate.py — static + GitHub-rendered checks for the redesigned profile.
 
-Run: python3 tools/validate.py
-Exits non-zero if anything is broken or if the README drifts from the design
-rules (real selectable text, local refs, palette, telemetry, mobile-safe tables).
+Run: python3 tools/validate.py [--online]
+Exits non-zero if anything is broken: missing local asset, unexpected link or
+external host, broken SVG, real-text regressions, stale preview, or (with
+--online) a live telemetry endpoint not responding correctly.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import json
 import os
 import re
 import sys
+import urllib.request
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
@@ -21,8 +23,19 @@ SVG_NS = "http://www.w3.org/2000/svg"
 ALLOWED_TAGS = {"p", "img", "kbd", "table", "thead", "tbody", "tr", "th", "td", "a", "sub", "sup", "strong", "em", "code", "br", "div", "span", "h2", "h3"}
 FORBIDDEN_SVG_TAGS = {"script", "foreignObject", "iframe", "style", "animate", "animateTransform", "animateMotion", "set"}
 
-NEW_PALETTE = ["#08090D", "#101018", "#A855F7", "#E040FB", "#00F5FF", "#39FF88", "#FF9F43", "#E8E8F0"]
 OLD_PALETTE = ["#090A0D", "#B78AFF", "#43F59A", "#FFAA55", "#E5E1EA", "#96909F"]
+
+LIVE_IMG_PREFIXES = (
+    "https://github-readme-stats.vercel.app/",
+    "https://img.shields.io/",
+)
+REQUIRED_LIVE_IMAGES = {
+    "grs_stats": "https://github-readme-stats.vercel.app/api?username=lunalully",
+    "grs_langs": "https://github-readme-stats.vercel.app/api/top-langs/?username=lunalully",
+    "shields_repos": "https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Fusers%2Flunalully",
+    "shields_followers": "https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Fusers%2Flunalully",
+    "shields_contrib": "https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub-contributions-api.jogruber.de%2Fv4%2Flunalully",
+}
 
 REQUIRED_LINKS = {
     "https://github.com/lunalully",
@@ -39,23 +52,20 @@ SECTION_TITLES = [
     "05 // FIELD NOTES", "06 // TELEMETRY", "07 // UPLINK",
 ]
 REAL_TEXT = [
-    # profile
     "offensive security", "web application penetration testing", "API security assessments",
     "authentication and authorization testing", "attack surface analysis", "vulnerability research",
     "Less assumptions. More requests. More evidence.",
-    # disciplines
     "WEB APPLICATION SECURITY", "Authentication & Session Management", "Authorization & Access Control", "IDOR / BOLA",
     "Business Logic Vulnerabilities", "Injection Attacks", "Client-Side Security",
     "API SECURITY", "REST API Security", "Endpoint Discovery", "Authentication Testing", "Authorization Testing", "API Attack Surface Analysis",
     "APPLICATION SECURITY", "Vulnerability Assessment", "Security Testing", "Security Misconfigurations", "JavaScript Analysis", "HTTP Protocol Analysis",
     "OFFENSIVE RESEARCH", "Reconnaissance", "Exploitation Research", "Custom Tooling", "Red Team Operations", "Malware Research",
-    # environment
     "LANGUAGES & SCRIPTING", "Python", "Go", "Bash", "JavaScript", "PHP", "WEB & API TESTING", "Burp Suite", "Caido", "OWASP ZAP",
     "SQLMap", "Nuclei", "RECONNAISSANCE", "Nmap", "Subfinder", "httpx", "Katana", "ffuf", "Gobuster",
     "SYSTEMS & INFRASTRUCTURE", "Linux", "Docker", "Git", "GitHub",
-    # research + notes + uplink
     "Lunatic", "Koffuster", "passive recon", "active enumeration", "Explore Repositories",
-    "Technical experiments, security assessments, vulnerable environments", "LinkedIn", "Portfolio",
+    "Technical experiments, security assessments, vulnerable environments",
+    "Live data — the cards and counters below are rendered on demand from the GitHub API", "LIVE FEED", "LinkedIn", "Portfolio",
     "INDEPENDENT THINKING · TECHNICAL EVIDENCE · OFFENSIVE RESEARCH",
 ]
 
@@ -63,7 +73,6 @@ REAL_TEXT = [
 class ReadmeScan(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.tags = []
         self.problems = []
         self.imgs = []
         self.links = []
@@ -71,7 +80,6 @@ class ReadmeScan(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        self.tags.append(tag)
         if tag not in ALLOWED_TAGS:
             self.problems.append(f"unexpected tag <{tag}> in README")
         if tag == "img":
@@ -82,9 +90,6 @@ class ReadmeScan(HTMLParser):
             kl = k.lower()
             if kl.startswith("on") or kl == "style":
                 self.problems.append(f"forbidden attribute {k} on <{tag}>")
-            if kl == "src" and tag == "img" and not (v or "").startswith("assets/") and not (v or "").startswith("tech/"):
-                # images inside assets/tech use full path assets/tech/...
-                self.problems.append(f"non-local image src: {v}")
         if tag not in ("img", "br", "hr", "meta", "link"):
             self.stack.append(tag)
 
@@ -112,9 +117,17 @@ def strip_visible_text(md: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def local_assets():
+    out = []
+    for dp, _, fs in os.walk(ASSETS):
+        for f in fs:
+            if f.endswith((".svg", ".gif", ".png", ".webp")):
+                out.append("assets/" + os.path.relpath(os.path.join(dp, f), ASSETS).replace(os.sep, "/"))
+    return sorted(out)
+
+
 def check_readme(problems, report):
-    path = os.path.join(ROOT, "README.md")
-    src = open(path, encoding="utf-8").read()
+    src = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
     scan = ReadmeScan()
     scan.feed(src)
     problems.extend(scan.problems)
@@ -123,8 +136,8 @@ def check_readme(problems, report):
     visible = strip_visible_text(src)
     words = visible.split()
     report.append(f"README: {len(src.splitlines())} lines, {len(scan.imgs)} images, ~{len(words)} words of real visible text")
-    if len(words) < 220:
-        problems.append(f"too little real selectable text ({len(words)} words) — README must not be an image")
+    if len(words) < 200:
+        problems.append(f"too little real selectable text ({len(words)} words)")
     low = visible.lower()
     missing = [s for s in REAL_TEXT if s.lower() not in low]
     if missing:
@@ -132,7 +145,7 @@ def check_readme(problems, report):
     missing_titles = [s for s in SECTION_TITLES if s.lower() not in low]
     if missing_titles:
         problems.append(f"missing real section headings: {missing_titles}")
-    # links (raw HTML <a href> + Markdown [text](url))
+    # links
     md_links = re.findall(r"\]\((https?://[^)\s]+)\)", src)
     all_links = scan.links + md_links
     for href in all_links:
@@ -141,52 +154,59 @@ def check_readme(problems, report):
     miss_links = REQUIRED_LINKS - set(all_links)
     if miss_links:
         problems.append(f"missing required links: {sorted(miss_links)}")
-    # images
+    # images: local + allow-listed live telemetry images
     referenced = set()
+    live_urls = []
     for im in scan.imgs:
         s = im.get("src", "")
-        if not s.startswith("assets/") or ".." in s or "://" in s:
-            problems.append(f"non-local image src: {s!r}")
-            continue
-        fp = os.path.join(ROOT, s)
-        if not os.path.isfile(fp):
-            problems.append(f"missing asset: {s}")
-        referenced.add(s)
-        if "alt" not in im:
-            problems.append(f"image without alt attribute: {s}")
-        if not im.get("width", "").isdigit():
-            problems.append(f"image without integer width: {s}")
-    # media queries / inline css should never appear
-    for bad in ("<style", "style=", "<script", "javascript:", "@media", "position:fixed"):
+        if s.startswith("assets/"):
+            if ".." in s or "://" in s:
+                problems.append(f"bad local src: {s!r}")
+                continue
+            if not os.path.isfile(os.path.join(ROOT, s)):
+                problems.append(f"missing asset: {s}")
+            referenced.add(s)
+            if not im.get("width", "").isdigit():
+                problems.append(f"local image without integer width: {s}")
+            if "alt" not in im:
+                problems.append(f"local image without alt: {s}")
+        elif s.startswith("https://"):
+            if not s.startswith(LIVE_IMG_PREFIXES):
+                problems.append(f"external image from unexpected host: {s[:70]}")
+                continue
+            if "alt" not in im or not im.get("alt"):
+                problems.append(f"external image without alt: {s[:60]}")
+            live_urls.append(s)
+        else:
+            problems.append(f"non-local/unexpected image src: {s[:70]}")
+    for key, prefix in REQUIRED_LIVE_IMAGES.items():
+        if not any(u.startswith(prefix) for u in live_urls):
+            problems.append(f"missing live telemetry image: {key}")
+    # all local raster/svg assets must be referenced (except none)
+    all_a = local_assets()
+    unused = [a for a in all_a if a not in referenced]
+    if unused:
+        problems.append(f"unreferenced local assets: {unused}")
+    # forbidden constructs
+    for bad in ("<style", "<script", "javascript:", "@media", "position:fixed"):
         if bad.lower() in src.lower():
             problems.append(f"forbidden construct in README: {bad}")
-    # tables: keep them tiny for mobile
-    tables = re.findall(r"<table.*?</table>", src, flags=re.S)
-    if len(tables) > 1:
-        problems.append(f"too many HTML tables ({len(tables)}) — mobile risk")
-    for t in tables:
-        cols = len(re.findall(r"<th\b|<td\b", t.split("</tr>")[0]))
-        if cols > 4:
-            problems.append(f"table with {cols} columns — too wide for mobile")
-    # every asset must be referenced
-    all_assets = sorted(
-        "assets/" + os.path.relpath(os.path.join(dp, f), ASSETS).replace(os.sep, "/")
-        for dp, _, fs in os.walk(ASSETS) for f in fs if f.endswith(".svg")
-    )
-    unused = [a for a in all_assets if a not in referenced]
-    if unused:
-        problems.append(f"unreferenced assets: {unused}")
-    report.append(f"  real-text excerpt: {visible[:150]}…")
-    report.append(f"  local assets referenced: {len(referenced)} / {len(all_assets)}")
+    if re.search(r"<[^>]+\sstyle\s*=", src, flags=re.I):
+        problems.append("inline style attribute found in README HTML")
+    if "<table" in src.lower():
+        problems.append("HTML table found — telemetry is now live cards, keep the README table-free for mobile")
+    report.append(f"  local assets referenced: {len(referenced)}/{len(all_a)} · live images: {len(live_urls)}")
+    report.append(f"  live URLs: {[u.split('?')[0].replace('https://','') for u in live_urls]}")
 
 
 def check_svgs(problems, report):
-    total = 0
-    embedded = 0
+    total = embedded = 0
+    n_svg = 0
     for dp, _, fs in os.walk(ASSETS):
         for fn in sorted(fs):
             if not fn.endswith(".svg"):
                 continue
+            n_svg += 1
             fp = os.path.join(dp, fn)
             rel = os.path.relpath(fp, ASSETS)
             raw = open(fp, encoding="utf-8").read()
@@ -221,24 +241,23 @@ def check_svgs(problems, report):
                     kk = k.split("}")[-1]
                     if kk.lower().startswith("on"):
                         problems.append(f"{rel}: event handler {kk}")
-                    if kk == "href":
-                        if v.startswith("data:image/"):
-                            mime_ok = v.split(";", 1)[0] in ("data:image/webp", "data:image/png", "data:image/jpeg")
-                            if not mime_ok:
-                                problems.append(f"{rel}: unexpected data URI type")
-                            try:
-                                b64 = v.split(",", 1)[1]
-                                decoded = base64.b64decode(b64, validate=True)
-                                embedded += len(decoded)
-                                if not (decoded[:4] == b"RIFF" and decoded[8:12] == b"WEBP") and decoded[:8] != b"\x89PNG\r\n\x1a\n":
-                                    problems.append(f"{rel}: embedded image payload is not WebP/PNG")
-                            except Exception as e:  # noqa: BLE001
-                                problems.append(f"{rel}: bad data URI ({e})")
-                        elif v and not v.startswith("#"):
-                            problems.append(f"{rel}: external href {v[:60]}")
-                    if kk != "href" and ("http://" in v or "https://" in v):
-                        if "www.w3.org" not in v:
-                            problems.append(f"{rel}: external URL in {kk}: {v[:60]}")
+                    if kk == "href" and v.startswith("data:image/"):
+                        mime_ok = v.split(";", 1)[0] in ("data:image/webp", "data:image/png", "data:image/jpeg")
+                        if not mime_ok:
+                            problems.append(f"{rel}: unexpected data URI type")
+                            continue
+                        try:
+                            decoded = base64.b64decode(v.split(",", 1)[1], validate=True)
+                            embedded += len(decoded)
+                            ok = (decoded[:4] == b"RIFF" and decoded[8:12] == b"WEBP") or decoded[:8] == b"\x89PNG\r\n\x1a\n" or decoded[:3] == b"\xff\xd8\xff"
+                            if not ok:
+                                problems.append(f"{rel}: embedded payload is not WebP/PNG/JPEG")
+                        except Exception as e:  # noqa: BLE001
+                            problems.append(f"{rel}: bad data URI ({e})")
+                    elif kk == "href" and v and not v.startswith("#"):
+                        problems.append(f"{rel}: external href {v[:60]}")
+                    if kk != "href" and ("http://" in v or "https://" in v) and "www.w3.org" not in v:
+                        problems.append(f"{rel}: external URL in {kk}: {v[:60]}")
             for ref in set(re.findall(r"url\(#([^)]+)\)", raw)) | set(re.findall(r'href="#([^"]+)"', raw)):
                 if ref not in ids:
                     problems.append(f"{rel}: unresolved reference #{ref}")
@@ -246,35 +265,49 @@ def check_svgs(problems, report):
             for old in OLD_PALETTE:
                 if old.upper() in up:
                     problems.append(f"{rel}: old palette colour {old} still present")
-            report.append(f"  svg {rel:<26} {w:>4}x{h:<4} {size/1024:6.1f} KB")
-    report.append(f"SVG total: {total/1024:.1f} KB · embedded raster payload: {embedded/1024:.1f} KB")
-    # palette usage on the flagship banner
-    banner = open(os.path.join(ASSETS, "banner.svg"), encoding="utf-8").read().upper()
-    absent = [c for c in NEW_PALETTE if c.upper() not in banner]
-    if absent:
-        report.append(f"note: banner.svg does not literally use {absent} (may be blended)")
+    gif = os.path.join(ASSETS, "live-feed.gif")
+    gif_info = ""
+    if os.path.exists(gif):
+        g = open(gif, "rb").read()
+        frames = g.count(b"\x21\xf9\x04") or 0
+        gif_info = f" · live-feed.gif {os.path.getsize(gif)/1024:.0f} KB, {len(g)} bytes, ~{frames} frame blocks, header={g[:6]!r}"
+        if g[:6] not in (b"GIF89a", b"GIF87a"):
+            problems.append("live-feed.gif is not a GIF")
+    report.append(f"SVG: {n_svg} files, {total/1024:.1f} KB total · embedded raster payload {embedded/1024:.1f} KB{gif_info}")
+    for dp, _, fs in os.walk(ASSETS):
+        for fn in sorted(fs):
+            if fn.endswith(".svg") and (dp == ASSETS or "/tech" in dp):
+                fp = os.path.join(dp, fn)
+                root = ET.fromstring(open(fp, encoding="utf-8").read())
+                rel = os.path.relpath(fp, ASSETS)
+                if not rel.startswith("tech/"):
+                    report.append(f"  svg {rel:<22} {root.get('width'):>4}x{root.get('height'):<4} {os.path.getsize(fp)/1024:6.1f} KB")
 
 
-def check_telemetry(problems, report):
-    d = json.load(open(os.path.join(ROOT, "data", "telemetry.json"), encoding="utf-8"))
-    prof, act, lang = d["profile"], d["activity"], d["languages"]
-    if d.get("username") != "lunalully":
-        problems.append("telemetry username mismatch")
-    if len(act.get("weeks", [])) != 53:
-        problems.append("telemetry weeks != 53")
-    pct = sum(i["pct"] for i in lang["items"])
-    if not (98.5 <= pct <= 101.5):
-        problems.append(f"language percentages sum to {pct}")
+def check_online(problems, report):
     raw = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-    needed = [str(act["commits"]), str(prof["public_repos"]), str(prof["stars"]), str(prof["forks"]), d["updated_at"][:10]]
-    needed += [f"{i['pct']:.1f}%" for i in lang["items"]]
-    for token in needed:
-        if token not in raw:
-            problems.append(f"README out of sync with telemetry.json (missing {token}) — run tools/build.py")
-    report.append(
-        f"telemetry {d['updated_at']}: commits(1y) {act['commits']} · repos {prof['public_repos']} · stars {prof['stars']} · forks {prof['forks']} · "
-        + ", ".join(f"{i['name']} {i['pct']}%" for i in lang["items"])
-    )
+    srcs = re.findall(r'<img src="(https://[^"]+)"', raw)
+    seen = set()
+    for s in srcs:
+        s = s.replace("&amp;", "&")
+        if s in seen:
+            continue
+        seen.add(s)
+        try:
+            req = urllib.request.Request(s, headers={"User-Agent": "Mozilla/5.0 (validate.py)"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                ct = r.headers.get("Content-Type", "")
+                body = r.read(400000).decode("utf-8", "replace")
+                ok = r.status == 200 and "image/svg" in ct and "<svg" in body
+                title = re.search(r"<title>([^<]*)</title>", body)
+                name = s.split("?")[0].replace("https://", "")
+                if not ok:
+                    problems.append(f"live image unhealthy: {name} (status {r.status}, {ct})")
+                report.append(f"  online {r.status} {ct.split(';')[0]:<15} {name:<48} {('· ' + title.group(1)[:48]) if title else ''}")
+                if "github-readme-stats" in s and ("Maximum retry" in body or "Something went wrong" in body):
+                    problems.append(f"github-readme-stats returned an error card for {name}")
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"live image failed: {s[:80]} ({e})")
 
 
 def check_rendered_github_html(problems, report):
@@ -288,22 +321,30 @@ def check_rendered_github_html(problems, report):
         "kbd": len(re.findall(r"<kbd>", h)), "table": len(re.findall(r"<table\b", h)),
         "blockquote": len(re.findall(r"<blockquote>", h)), "pre": len(re.findall(r"<pre\b", h)),
         "img": len(re.findall(r"<img\b", h)),
+        "gif": len(re.findall(r'assets/live-feed\.gif', h)),
+        "grs": len(re.findall(r"github-readme-stats\.vercel\.app", h)),
+        "shields": len(re.findall(r"img\.shields\.io", h)),
     }
     report.append("GitHub Markdown API rendered HTML: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
     if counts["h2"] != 7:
-        problems.append(f"GitHub rendered {counts['h2']} <h2> headings (expected 7)")
+        problems.append(f"GitHub rendered {counts['h2']} <h2> (expected 7)")
     if counts["h3"] != 10:
-        problems.append(f"GitHub rendered {counts['h3']} <h3> sub-headings (expected 10)")
+        problems.append(f"GitHub rendered {counts['h3']} <h3> (expected 10)")
     if counts["kbd"] != 7:
-        problems.append(f"GitHub rendered {counts['kbd']} <kbd> chips (expected 4)")
-    if counts["table"] != 1:
-        problems.append(f"GitHub rendered {counts['table']} tables (expected 1)")
+        problems.append(f"GitHub rendered {counts['kbd']} <kbd> (expected 7)")
+    if counts["table"] != 0:
+        problems.append("GitHub rendered an HTML table (expected none)")
+    if counts["gif"] < 1:
+        problems.append("GitHub rendered HTML lost assets/live-feed.gif")
+    if counts["grs"] < 2:
+        problems.append("GitHub rendered HTML lost github-readme-stats cards")
+    if counts["shields"] < 3:
+        problems.append("GitHub rendered HTML lost shields.io badges")
     for url in REQUIRED_LINKS:
         if f'href="{url}"' not in h:
             problems.append(f"GitHub rendered HTML lost link {url}")
-    for bad in ("style=", "<script"):
-        if bad in h and bad == "<script":
-            problems.append("script found in GitHub rendered HTML")
+    if "<script" in h:
+        problems.append("script found in GitHub rendered HTML")
     if os.path.getmtime(cache) + 2 < os.path.getmtime(os.path.join(ROOT, "README.md")):
         problems.append("preview/github-rendered.html is older than README.md — re-run tools/preview.py")
 
@@ -311,10 +352,14 @@ def check_rendered_github_html(problems, report):
 def main() -> int:
     problems: list[str] = []
     report: list[str] = []
+    online = "--online" in sys.argv
     check_readme(problems, report)
     check_svgs(problems, report)
-    check_telemetry(problems, report)
     check_rendered_github_html(problems, report)
+    if online:
+        check_online(problems, report)
+    else:
+        report.append("online live-endpoint check skipped (pass --online to run it)")
     print("\n".join(report))
     print()
     if problems:

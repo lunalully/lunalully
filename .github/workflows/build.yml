@@ -1,0 +1,35 @@
+name: Build & validate
+
+on:
+  push:
+    paths:
+      - "README.md"
+      - "tools/**"
+      - "assets/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install build dependency
+        run: python -m pip install --quiet "fonttools>=4.50"
+      - name: Rebuild assets + README (must be deterministic)
+        run: |
+          python tools/build.py
+          git diff --exit-code -- README.md assets || (echo "Generated files are out of date — run python3 tools/build.py" && exit 1)
+      - name: Render README through GitHub's Markdown API
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/preview.py
+      - name: Validate (static + live telemetry endpoints)
+        run: python tools/validate.py --online

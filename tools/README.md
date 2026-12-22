@@ -1,68 +1,71 @@
 # tools/
 
-Everything in `assets/` and `README.md` is generated from this folder. Edit the
-source here and rebuild — don't hand-edit generated files.
+Everything in `assets/` and `README.md` is generated from this folder
+(`python3 tools/build.py`). Edit the source here, not the generated files.
 
 ## Architecture (hybrid README)
 
-* **Real, selectable text** — all section headings, paragraphs, lists, tool
-  names, project descriptions, telemetry numbers, links and the closing
-  tagline are plain Markdown/HTML in `README.md`. They render with GitHub's
-  native Primer styles (dark/light themes, mobile wrapping, screen readers).
-* **Custom SVG** — hero banner, section dividers, inline section badges,
-  discipline/project/uplink icon chips, individual tech-logo chips, the
-  field-notes illustration, telemetry charts and the footer ornament.
-  SVG text is outlines (fonts cannot load in `<img>`-embedded SVG and GitHub
-  sanitises inline SVG/CSS), with `<title>`/`<desc>` plus README `alt` text.
-* **Sourced anime art** — two palette-graded, background-removed cut-outs
-  embedded as WebP data URIs (see `art/CREDITS.md`): the kunoichi in the hero
-  banner and the crimson-blade swordswoman in the field-notes panel.
+* **Real, selectable text** — headings, paragraphs, lists, tool names, project
+  descriptions, links and the closing tagline are Markdown/HTML in `README.md`
+  and render with GitHub's native Primer styles (themes, mobile wrapping,
+  screen readers).
+* **Custom local assets** — hero banner, section dividers, inline section
+  badges, discipline/project/uplink chips, official tech logos, the sourced
+  field-notes scene and the footer ornament are SVG (text inside SVG converted
+  to outlines); the telemetry **LIVE FEED** is an animated GIF.
+* **Live telemetry (request-time images)** — 06 // TELEMETRY embeds:
+  * `github-readme-stats` stats + top-languages cards (palette-themed),
+  * `shields.io` dynamic-JSON counters (PUBLIC REPOS / FOLLOWERS from
+    `api.github.com/users/lunalully`, CONTRIBUTIONS · 1Y from
+    `github-contributions-api.jogruber.de`, ~2 min cache),
+  * `assets/live-feed.gif` (local, palette-graded loop inside a HUD panel).
+  Nothing numeric is hard-coded or needs a scheduled commit workflow.
 
-## Pipeline
+## Files
 
 | file | purpose |
 | --- | --- |
-| `build.py` | Cleans `assets/`, builds every SVG and writes `README.md` (real text + telemetry values). |
-| `banner.py` | Hero banner `assets/banner.svg` (846×266): vector neo-Tokyo scene + embedded kunoichi + typography/HUD. |
-| `pieces.py` | `divider.svg`, `badge-01..07.svg`, icon chips, `tech/*.svg` logos & language dots, `field-notes.svg`, `telemetry.svg`, `footer-ornament.svg`. |
-| `svgkit.py` | Glyph-outline text renderer (fontTools), palette tokens, gradients/filters, icon library. |
-| `brand_icons.py` | Brand glyph paths from [Simple Icons](https://simpleicons.org) (CC0-1.0); trademarks belong to their owners. |
-| `make_art.py` | Dev-only: downloads the sourced illustrations, removes backgrounds (`rembg`), grades them to the palette and writes `art/*.webp`. |
-| `art/` | Processed WebP cut-outs embedded by the build + `CREDITS.md`. |
-| `fetch_telemetry.py` | GitHub GraphQL API → `data/telemetry.json` (real stats only; nothing invented). |
-| `preview.py` | Renders `README.md` through **GitHub's Markdown API** (real GFM + sanitizer), saves `preview/github-rendered.html`, then wraps it in Primer CSS at the 846 px profile column (`preview/preview-{dark,light}.html`). |
-| `validate.py` | Checks real-text requirements, required links, local assets, SVG hygiene & palette, telemetry sync and the GitHub-rendered HTML. |
-| `fonts/` | TTFs used to outline SVG text (OFL — Share Tech Mono, JetBrains Mono, Chakra Petch, Goldman, Russo One, Noto Sans JP subset). |
-| `vendor/` | `github-markdown-css` (MIT) used only by the local preview. |
-| `render_svg.py` | Dev helper: rasterise one SVG through headless Chromium (needs Pillow). |
+| `build.py` | Cleans `assets/`, builds every SVG, copies `live-feed.gif`, writes `README.md` (text + live telemetry URLs). |
+| `banner.py` | `assets/banner.svg` (846×266): vector neo-Tokyo scene + embedded `kunoichi.webp` + HUD typography. |
+| `pieces.py` | `divider.svg`, `badge-01..07.svg`, icon chips, `tech/*.svg` (official logos + Simple Icons), `dot-*.svg`, `field-notes.svg`, `footer-ornament.svg`. |
+| `svgkit.py` | Outline-text renderer (fontTools), palette tokens, gradients/filters, vector icon library. |
+| `brand_icons.py` | Brand glyph paths from [Simple Icons](https://simpleicons.org) (CC0-1.0). |
+| `make_art.py` | Dev: sources → `art/kunoichi.webp`, `art/samurai.webp`, `art/field-art.webp` (rembg + palette grading + composite). |
+| `make_logos.py` | Dev: official logo crops → `art/logos/*.png` (96 px transparent, embedded in the chips). |
+| `make_feed.py` | Dev: Pinterest loop → palette-graded HUD `art/live-feed.gif`. |
+| `art/` | Committed processed assets (`*.webp`, `live-feed.gif`, `logos/`) + `CREDITS.md`. |
+| `preview.py` | POSTs README to **GitHub's Markdown API** (real GFM + sanitizer), saves `preview/github-rendered.html` and wraps it in Primer CSS at the 846 px profile column (`preview-dark/light.html`). Needs `GITHUB_TOKEN`/`gh`, or reuses the cached fragment. |
+| `validate.py` | Static + rendered-HTML checks (real text, links, local assets, SVG hygiene/palette, live endpoints with `--online`). |
+| `fonts/` | TTFs for outlined SVG text (OFL). |
+| `vendor/` | `github-markdown-css` (MIT) for local previews. |
+| `render_svg.py` | Dev: rasterise one SVG via headless Chromium (Pillow). |
 
-## Rebuild
+## Rebuild & validate
 
 ```bash
-python3 tools/fetch_telemetry.py   # optional locally: uses GITHUB_TOKEN or `gh` login
-python3 tools/build.py             # assets/** + README.md
-python3 tools/preview.py           # GitHub Markdown API render -> preview/*.html
-python3 tools/validate.py          # static + rendered-HTML checks
+python3 tools/build.py                   # assets/** + README.md (needs fonttools)
+python3 tools/preview.py                 # GitHub Markdown API render -> preview/*.html
+python3 tools/validate.py --online       # static checks + live telemetry endpoints
 ```
 
-Build needs Python 3.10+ and `fonttools` (`pip install fonttools`). The daily
-GitHub Action (`.github/workflows/telemetry.yml`) runs the same chain and
-commits refreshed telemetry (real-text numbers, alt text, charts, preview
-HTML). `preview/preview.png` is a manually refreshed screenshot.
+CI (`.github/workflows/build.yml`) runs `build.py` (asserts the generated files
+are deterministic), `preview.py` and `validate.py --online` on pushes/PRs.
+`preview/preview.png` is a manually refreshed screenshot of the rendered
+README.
 
-## GitHub rendering constraints handled here
+## GitHub constraints handled
 
-* GitHub strips `<style>`, inline `style`, `<script>`, JS and inline SVG, and
-  does not load external fonts/CSS inside README content. That is why custom
-  neon styling lives only in SVG images while content stays as real text.
-* Allowed HTML actually preserved by GitHub's sanitizer (verified against
-  `POST /markdown`): `<p align>`, `<img align="absmiddle" width height alt>`,
-  `<kbd>`, `<table>/<tr>/<th>/<td align>`, `<a href>`, `<sub>`, `<strong>`.
-* Mobile: no fixed-width text tables (only one 4-column stats table), inline
-  images wrap naturally, all wide SVGs scale with `max-width: 100%`.
+* GitHub strips `<style>`, inline `style`, `<script>`, JS and inline `<svg>`,
+  and loads no external CSS/fonts inside README content — so all custom neon
+  styling lives in SVG/GIF assets while content stays real text.
+* Verified preserved by GitHub's sanitizer (`POST /markdown`): `<p align>`,
+  `<img align="absmiddle" width height alt>`, `<kbd>`, `<a href>`, `<sub>`,
+  `<strong>`, fenced code blocks and blockquotes.
+* Mobile: no HTML tables; inline chips wrap; wide SVGs and GIF scale with
+  `max-width: 100%`.
 
 ## Privacy
 
-The repository stays **private** until Luna explicitly authorises making the
-`lunalully/lunalully` repo public (profile READMEs only render on the public
+The repository stays **private** until Luna explicitly authorises making
+`lunalully/lunalully` public (profile READMEs only render on the public
 profile when the repo is public).

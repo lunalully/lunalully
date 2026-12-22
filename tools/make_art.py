@@ -20,7 +20,7 @@ import sys
 import urllib.request
 
 import numpy as np
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.join(HERE, "art")
@@ -29,6 +29,7 @@ CACHE = os.environ.get("ART_CACHE", "/tmp/opencode/art_src")
 SOURCES = {
     "q2x3w7": "https://w.wallhaven.cc/full/q2/wallhaven-q2x3w7.jpg",
     "961dd8": "https://w.wallhaven.cc/full/96/wallhaven-961dd8.png",
+    "we7qdr": "https://w.wallhaven.cc/full/we/wallhaven-we7qdr.png",
 }
 
 
@@ -207,14 +208,98 @@ def make_samurai():
     bg.convert("RGB").save("/tmp/opencode/imgs/qa_samurai.jpg", quality=90)
 
 
+
+
+# ---------------------------------------------------------------------------
+# 3) field-notes composite: sourced night-shrine street + swordswoman cut-out
+#    (baked into one 2x WebP: 1692x376 for the 846x188 README panel)
+# ---------------------------------------------------------------------------
+def make_field():
+    S = 2  # 2x output
+    W, H = 846 * S, 188 * S
+    # --- background (Wallhaven we7qdr: Spirited Away night street, upscaled) ---
+    bg_src = Image.open(fetch("we7qdr")).convert("RGB")
+    # crop 4.5:1 band around the lanterns / shrine roof / neon CAFE sign
+    crop = bg_src.crop((0, 360, 5760, 360 + 1280)).resize((W, H), Image.LANCZOS)
+    rgb, _ = rgb_array(crop.convert("RGBA"))
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    hot = np.clip((r - np.maximum(g, b * 0.8)) * 1.8, 0, 1)[..., None]
+    mapped = np.stack([np.clip(r * 1.05 + 12, 0, 255), g * 0.55 + 12, b * 0.85 + 60], axis=-1)
+    rgb = rgb * (1 - hot) + mapped * hot
+    rgb[..., 0] *= 0.92
+    rgb[..., 1] *= 0.86
+    rgb[..., 2] *= 1.08
+    rgb = np.clip((rgb - 127.5) * 1.1 + 127.5, 0, 255) * 0.86
+    bg = to_image(np.clip(rgb, 0, 255), np.ones((H, W), dtype=np.float32))
+
+    # --- darken left side for the HUD text -------------------------------------------------
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px = np.zeros((H, W, 4), dtype=np.uint8)
+    xs = np.arange(W)
+    f = 0.35 * np.clip(1 - xs / (520 * S), 0, 1)
+    px[..., 0], px[..., 1], px[..., 2] = 8, 9, 13
+    px[..., 3] = (f[None, :] * 255).astype(np.uint8)
+    bg.alpha_composite(Image.fromarray(px, "RGBA"))
+
+    # --- character geometry (matches the previous 1x layout, scaled 2x) -------------------
+    sam = Image.open(os.path.join(ART, "samurai.webp")).convert("RGBA")
+    img_h = 220 * S
+    img_w = round(img_h * 394 / 460)
+    ix, iy = W - img_w - 10 * S, -14 * S
+    cxc, cyc = ix + img_w * 0.5, 96 * S
+
+    # magenta/violet halo behind her
+    halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    for rr, al in [(150, 30), (120, 36), (90, 44)]:
+        hd.ellipse((cxc - rr * S, cyc - rr * 0.8 * S, cxc + rr * S, cyc + rr * 0.8 * S), fill=(168, 60, 230, al))
+    halo = halo.filter(ImageFilter.GaussianBlur(28 * S * 0.5))
+    bg.alpha_composite(halo)
+
+    # dark vignette so the character and background separate cleanly
+    vig = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    vd = ImageDraw.Draw(vig)
+    for rr, al in [(205, 140), (158, 115), (108, 80)]:
+        vd.ellipse((cxc + 10 * S - rr * S, cyc - rr * 0.7 * S, cxc + 10 * S + rr * S, cyc + rr * 0.7 * S), fill=(8, 9, 13, al))
+    vig = vig.filter(ImageFilter.GaussianBlur(32 * S * 0.5))
+    bg.alpha_composite(vig)
+
+    ch = sam.resize((img_w, img_h), Image.LANCZOS)
+    bg.alpha_composite(ch, (ix, iy))
+
+    # --- bottom fade + scanlines ----------------------------------------------------------
+    fade = np.zeros((H, W, 4), dtype=np.uint8)
+    ys = np.arange(H)
+    t = np.clip((ys - 124 * S) / (64 * S), 0, 1) ** 1.2 * 0.9
+    fade[..., 0], fade[..., 1], fade[..., 2] = 8, 9, 13
+    fade[..., 3] = (t[:, None] * 255).astype(np.uint8)
+    bg.alpha_composite(Image.fromarray(fade, "RGBA"))
+
+    scan = np.zeros((H, W, 4), dtype=np.uint8)
+    scan[:: 4 * S // 2, :, 0] = 168
+    scan[:: 4 * S // 2, :, 1] = 85
+    scan[:: 4 * S // 2, :, 2] = 247
+    scan[:: 4 * S // 2, :, 3] = 20
+    bg.alpha_composite(Image.fromarray(scan, "RGBA"))
+
+    # save 2x WebP (embedded by pieces.build_field_notes)
+    out = os.path.join(ART, "field-art.webp")
+    bg.convert("RGB").save(out, "WEBP", quality=86, method=6)
+    print(f"field-art.webp: {bg.size} {os.path.getsize(out)/1024:.1f} KB")
+    # 1x QA preview
+    bg.convert("RGB").resize((846, 188), Image.LANCZOS).save("/tmp/opencode/imgs/qa_field.jpg", quality=90)
+
+
 def main():
     os.makedirs(ART, exist_ok=True)
     os.makedirs("/tmp/opencode/imgs", exist_ok=True)
-    which = sys.argv[1:] or ["kunoichi", "samurai"]
+    which = sys.argv[1:] or ["kunoichi", "samurai", "field"]
     if "kunoichi" in which:
         make_kunoichi()
     if "samurai" in which:
         make_samurai()
+    if "field" in which:
+        make_field()
 
 
 if __name__ == "__main__":

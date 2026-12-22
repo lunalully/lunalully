@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="assets/tech/dot-python.svg" width="9" alt="" align="absmiddle"> <kbd>WEB SECURITY</kbd>&nbsp;&nbsp;&nbsp;<img src="assets/tech/dot-go.svg" width="9" alt="" align="absmiddle"> <kbd>API SECURITY</kbd>&nbsp;&nbsp;&nbsp;<img src="assets/tech/dot-html.svg" width="9" alt="" align="absmiddle"> <kbd>APPSEC</kbd>&nbsp;&nbsp;&nbsp;<img src="assets/tech/dot-shell.svg" width="9" alt="" align="absmiddle"> <kbd>VULNERABILITY RESEARCH</kbd>
+<img src="assets/dot-violet.svg" width="9" alt="" align="absmiddle"> <kbd>WEB SECURITY</kbd>&nbsp;&nbsp;&nbsp;<img src="assets/dot-green.svg" width="9" alt="" align="absmiddle"> <kbd>API SECURITY</kbd>&nbsp;&nbsp;&nbsp;<img src="assets/dot-orange.svg" width="9" alt="" align="absmiddle"> <kbd>APPSEC</kbd>&nbsp;&nbsp;&nbsp;<img src="assets/dot-magenta.svg" width="9" alt="" align="absmiddle"> <kbd>VULNERABILITY RESEARCH</kbd>
 </p>
 
 ## <img src="assets/badge-01.svg" width="30" height="30" align="absmiddle" alt=""> 01 // PROFILE
@@ -109,37 +109,32 @@ Technical experiments, security assessments, vulnerable environments and everyth
 [Explore Repositories →](https://github.com/lunalully?tab=repositories)
 
 <p align="center">
-<img src="assets/field-notes.svg" width="846" alt="Neon illustration: torii gate and Mount Fuji line-art, the vertical inscription 生きる (to live) and a blindfolded swordswoman holding a crimson neon blade.">
+<img src="assets/field-notes.svg" width="846" alt="Neon night shrine street with magenta lanterns, a green café sign and trees; on the right, a blindfolded swordswoman holding a crimson neon blade.">
 </p>
 
 <p align="center"><img src="assets/divider.svg" width="846" alt=""></p>
 
 ## <img src="assets/badge-06.svg" width="30" height="30" align="absmiddle" alt=""> 06 // TELEMETRY
 
-<table align="center">
-  <tr>
-    <th align="center">COMMITS · 12M</th>
-    <th align="center">PUBLIC REPOS</th>
-    <th align="center">STARS</th>
-    <th align="center">FORKS</th>
-  </tr>
-  <tr>
-    <td align="center"><strong>604</strong></td>
-    <td align="center"><strong>10</strong></td>
-    <td align="center"><strong>122</strong></td>
-    <td align="center"><strong>17</strong></td>
-  </tr>
-</table>
+Live data — the cards and counters below are rendered on demand from the GitHub API; nothing here is hard-coded or snapshotted.
 
 <p align="center">
-<img src="assets/telemetry.svg" width="846" alt="Charts from live GitHub data: 604 commits in the last 12 months across 53 weeks, and language share Python 43.3%, Go 33.7%, HTML 13.5%, CSS 6.5%, Shell 1.4%, Others 1.6%.">
+<img src="https://github-readme-stats.vercel.app/api?username=lunalully&amp;show_icons=true&amp;disable_animations=true&amp;hide=issues&amp;include_all_commits=false&amp;count_private=false&amp;custom_title=LUNA%20%2F%2F%20GITHUB%20TELEMETRY&amp;bg_color=0B0C14&amp;title_color=C084FC&amp;text_color=E8E8F0&amp;icon_color=00F5FF&amp;border_color=2A2140&amp;border_radius=8&amp;rank_icon=github&amp;cache_seconds=1800" width="468" align="top" alt="Live GitHub stats for lunalully: stars, commits in the last year, pull requests and repositories contributed to"><img src="https://github-readme-stats.vercel.app/api/top-langs/?username=lunalully&amp;layout=compact&amp;disable_animations=true&amp;langs_count=6&amp;custom_title=LANGUAGES%20%2F%2F%20REPOSITORIES&amp;bg_color=0B0C14&amp;title_color=C084FC&amp;text_color=E8E8F0&amp;border_color=2A2140&amp;border_radius=8&amp;cache_seconds=1800" width="340" align="top" alt="Live most-used languages across lunalully public repositories">
 </p>
 
 <p align="center">
-<img src="assets/tech/dot-python.svg" width="11" alt="" align="absmiddle"> Python <strong>43.3%</strong>&nbsp;&nbsp; <img src="assets/tech/dot-go.svg" width="11" alt="" align="absmiddle"> Go <strong>33.7%</strong>&nbsp;&nbsp; <img src="assets/tech/dot-html.svg" width="11" alt="" align="absmiddle"> HTML <strong>13.5%</strong>&nbsp;&nbsp; <img src="assets/tech/dot-css.svg" width="11" alt="" align="absmiddle"> CSS <strong>6.5%</strong>&nbsp;&nbsp; <img src="assets/tech/dot-shell.svg" width="11" alt="" align="absmiddle"> Shell <strong>1.4%</strong>&nbsp;&nbsp; <img src="assets/tech/dot-others.svg" width="11" alt="" align="absmiddle"> Others <strong>1.6%</strong>
+<img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Fusers%2Flunalully&amp;query=%24.public_repos&amp;label=PUBLIC%20REPOS&amp;style=flat-square&amp;color=A855F7&amp;labelColor=101018&amp;logo=github&amp;logoColor=C084FC" height="20" alt="Live public repository count (GitHub API)">
+&nbsp;
+<img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Fusers%2Flunalully&amp;query=%24.followers&amp;label=FOLLOWERS&amp;style=flat-square&amp;color=E040FB&amp;labelColor=101018&amp;logo=github&amp;logoColor=E040FB" height="20" alt="Live follower count (GitHub API)">
+&nbsp;
+<img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub-contributions-api.jogruber.de%2Fv4%2Flunalully%3Fy%3Dlast&amp;query=%24.total.lastYear&amp;label=CONTRIBUTIONS%20%C2%B7%201Y&amp;style=flat-square&amp;color=39FF88&amp;labelColor=101018&amp;logo=github&amp;logoColor=39FF88" height="20" alt="Live contributions in the last year (GitHub contributions API)">
 </p>
 
-<p align="center"><sub>Live data from the GitHub GraphQL API — public repositories &amp; last 12 months · updated 2026-12-22</sub></p>
+<p align="center">
+<img src="assets/live-feed.gif" width="464" alt="Animated live feed: a cyberpunk operator with mint hair and glowing goggles fires an energy weapon in a neon alley — LIVE FEED // OPERATOR, REC, STREAM 01.">
+</p>
+
+<p align="center"><sub>Stats cards: github-readme-stats · live counters: shields.io dynamic JSON (~2 min cache) · <code>LIVE FEED</code>: local animated loop</sub></p>
 
 <p align="center"><img src="assets/divider.svg" width="846" alt=""></p>
 

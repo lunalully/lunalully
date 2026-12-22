@@ -1,31 +1,29 @@
 #!/usr/bin/env python3
-"""build.py — generates assets/*.svg and README.md for the lunalully profile.
+"""build.py — generates assets/*.svg, copies live-feed.gif and writes README.md.
 
 Run:  python3 tools/build.py
 
 Design: hybrid GitHub README.
-  * Hero banner, dividers, inline icon chips, field-notes illustration,
-    telemetry charts and footer ornament are custom SVGs (text converted to
-    outlines so they render identically everywhere).
+  * Hero banner, dividers, inline icon chips, official tech logos, sourced
+    field-notes scene, footer ornament are local SVG/GIF assets.
   * All substantive content — headings, paragraphs, lists, tool names,
-    project descriptions, live stats, links — is real Markdown/HTML text in
-    README.md (selectable, searchable, accessible, responsive on mobile).
+    project descriptions, links — is real selectable Markdown/HTML text.
+  * TELEMETRY is live: request-time cards (github-readme-stats), real-time
+    shields.io counters (GitHub API / contributions API, ~2 min cache) and
+    the local animated LIVE FEED loop (assets/live-feed.gif).
 """
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import sys
+from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import pieces
-import svgkit as K
 from banner import build_banner
-from svgkit import ASSETS, ROOT
-
-DATA_PATH = os.path.join(ROOT, "data", "telemetry.json")
+from svgkit import ASSETS, ART, ROOT
 
 URL_GITHUB = "https://github.com/lunalully"
 URL_REPOS = "https://github.com/lunalully?tab=repositories"
@@ -90,28 +88,44 @@ PROJECTS = [
     ),
 ]
 
+# ---------------------------------------------------------------------------
+# Live telemetry endpoints (request-time images)
+# ---------------------------------------------------------------------------
+GRS_STATS = (
+    "https://github-readme-stats.vercel.app/api?username=lunalully"
+    "&show_icons=true&disable_animations=true&hide=issues&include_all_commits=false&count_private=false"
+    "&custom_title=LUNA%20%2F%2F%20GITHUB%20TELEMETRY"
+    "&bg_color=0B0C14&title_color=C084FC&text_color=E8E8F0&icon_color=00F5FF&border_color=2A2140"
+    "&border_radius=8&rank_icon=github&cache_seconds=1800"
+)
+GRS_LANGS = (
+    "https://github-readme-stats.vercel.app/api/top-langs/?username=lunalully"
+    "&layout=compact&disable_animations=true&langs_count=6"
+    "&custom_title=LANGUAGES%20%2F%2F%20REPOSITORIES"
+    "&bg_color=0B0C14&title_color=C084FC&text_color=E8E8F0&border_color=2A2140&border_radius=8&cache_seconds=1800"
+)
 
-def clean_assets():
-    if os.path.isdir(ASSETS):
-        shutil.rmtree(ASSETS)
-    os.makedirs(os.path.join(ASSETS, "tech"), exist_ok=True)
+
+def shields_dynamic(url: str, query: str, label: str, color: str, logo: str = "github", logo_color: str = "C084FC") -> str:
+    q = quote(label, safe="")
+    return (
+        "https://img.shields.io/badge/dynamic/json"
+        f"?url={quote(url, safe='')}&query={quote(query, safe='')}&label={q}"
+        f"&style=flat-square&color={color}&labelColor=101018&logo={logo}&logoColor={logo_color}"
+    )
 
 
-def build_svgs(data):
-    build_banner().save("banner.svg")
-    pieces.build_divider()
-    pieces.build_icons()
-    pieces.build_tech_icons()
-    pieces.build_lang_dots(data["languages"]["items"])
-    pieces.build_field_notes()
-    pieces.build_telemetry(data)
-    pieces.build_footer_ornament()
+SHIELDS_REPOS = shields_dynamic("https://api.github.com/users/lunalully", "$.public_repos", "PUBLIC REPOS", "A855F7")
+SHIELDS_FOLLOWERS = shields_dynamic("https://api.github.com/users/lunalully", "$.followers", "FOLLOWERS", "E040FB", logo_color="E040FB")
+SHIELDS_CONTRIB = shields_dynamic(
+    "https://github-contributions-api.jogruber.de/v4/lunalully?y=last", "$.total.lastYear", "CONTRIBUTIONS · 1Y", "39FF88", logo="github", logo_color="39FF88"
+)
 
 
 def img(src, w, alt="", h=None, extra=""):
     hs = f' height="{h}"' if h else ""
     ex = f" {extra}" if extra else ""
-    return f'<img src="assets/{src}" width="{w}"{hs} alt="{alt}" align="absmiddle"{ex}>'
+    return f'<img src="{src}" width="{w}"{hs} alt="{alt}" align="absmiddle"{ex}>'
 
 
 def badge(n, w=30):
@@ -122,13 +136,26 @@ def divider():
     return '<p align="center"><img src="assets/divider.svg" width="846" alt=""></p>'
 
 
-def build_readme(data) -> str:
-    act, prof, lang = data["activity"], data["profile"], data["languages"]
-    updated = data["updated_at"][:10]
-    lang_txt = ", ".join(f"{i['name']} {i['pct']:.1f}%" for i in lang["items"])
+def clean_assets():
+    if os.path.isdir(ASSETS):
+        shutil.rmtree(ASSETS)
+    os.makedirs(os.path.join(ASSETS, "tech"), exist_ok=True)
+
+
+def build_svgs():
+    build_banner().save("banner.svg")
+    pieces.build_divider()
+    pieces.build_icons()
+    pieces.build_tech_icons()
+    pieces.build_dots()
+    pieces.build_field_notes()
+    pieces.build_footer_ornament()
+    shutil.copyfile(os.path.join(ART, "live-feed.gif"), os.path.join(ASSETS, "live-feed.gif"))
+
+
+def build_readme() -> str:
     L: list[str] = []
     A = L.append
-
     A("<!-- Profile README for lunalully — generated by tools/build.py. Edit the source there and run `python3 tools/build.py`. -->")
     A("")
     # ------------------------------------------------------------------ hero
@@ -138,12 +165,12 @@ def build_readme(data) -> str:
     A("")
     A('<p align="center">')
     focus = [
-        ("dot-python.svg", "WEB SECURITY"),
-        ("dot-go.svg", "API SECURITY"),
-        ("dot-html.svg", "APPSEC"),
-        ("dot-shell.svg", "VULNERABILITY RESEARCH"),
+        ("assets/dot-violet.svg", "WEB SECURITY"),
+        ("assets/dot-green.svg", "API SECURITY"),
+        ("assets/dot-orange.svg", "APPSEC"),
+        ("assets/dot-magenta.svg", "VULNERABILITY RESEARCH"),
     ]
-    A("&nbsp;&nbsp;&nbsp;".join(f'{img("tech/" + d, 9, "")} <kbd>{label}</kbd>' for d, label in focus))
+    A("&nbsp;&nbsp;&nbsp;".join(f'{img(d, 9, "")} <kbd>{label}</kbd>' for d, label in focus))
     A("</p>")
     A("")
     # --------------------------------------------------------------- 01 profile
@@ -166,7 +193,7 @@ def build_readme(data) -> str:
     A(f"## {badge(2)} 02 // SECURITY DISCIPLINES")
     A("")
     for icon, title, bullets in DISCIPLINES:
-        A(f"### {img(icon, 24, '')} {title}")
+        A(f"### {img('assets/' + icon, 24, '')} {title}")
         A("")
         for b in bullets:
             A(f"- {b}")
@@ -179,9 +206,7 @@ def build_readme(data) -> str:
     for title, items in TECH:
         A(f"### {title}")
         A("")
-        chips = []
-        for slug, name in items:
-            chips.append(f'{img(f"tech/{slug}.svg", 26, "")} {name}')
+        chips = [f'{img("assets/tech/" + slug + ".svg", 26, "")} {name}' for slug, name in items]
         A("<p>")
         A("&nbsp;·&nbsp; ".join(chips))
         A("</p>")
@@ -192,7 +217,7 @@ def build_readme(data) -> str:
     A(f"## {badge(4)} 04 // RESEARCH & TOOLING")
     A("")
     for icon, name, url, desc, tags in PROJECTS:
-        A(f"### {img(icon, 26, '')} {name}")
+        A(f"### {img('assets/' + icon, 26, '')} {name}")
         A("")
         A(desc)
         A("")
@@ -209,42 +234,34 @@ def build_readme(data) -> str:
     A(f"[Explore Repositories →]({URL_REPOS})")
     A("")
     A('<p align="center">')
-    A('<img src="assets/field-notes.svg" width="846" alt="Neon illustration: torii gate and Mount Fuji line-art, the vertical inscription 生きる (to live) and a blindfolded swordswoman holding a crimson neon blade.">')
+    A('<img src="assets/field-notes.svg" width="846" alt="Neon night shrine street with magenta lanterns, a green café sign and trees; on the right, a blindfolded swordswoman holding a crimson neon blade.">')
     A("</p>")
     A("")
     A(divider())
     A("")
-    # ------------------------------------------------------- 06 telemetry
+    # ------------------------------------------------------- 06 telemetry (LIVE)
     A(f"## {badge(6)} 06 // TELEMETRY")
     A("")
-    A('<table align="center">')
-    A("  <tr>")
-    A('    <th align="center">COMMITS · 12M</th>')
-    A('    <th align="center">PUBLIC REPOS</th>')
-    A('    <th align="center">STARS</th>')
-    A('    <th align="center">FORKS</th>')
-    A("  </tr>")
-    A("  <tr>")
-    A(f'    <td align="center"><strong>{act["commits"]}</strong></td>')
-    A(f'    <td align="center"><strong>{prof["public_repos"]}</strong></td>')
-    A(f'    <td align="center"><strong>{prof["stars"]}</strong></td>')
-    A(f'    <td align="center"><strong>{prof["forks"]}</strong></td>')
-    A("  </tr>")
-    A("</table>")
+    A("Live data — the cards and counters below are rendered on demand from the GitHub API; nothing here is hard-coded or snapshotted.")
     A("")
     A('<p align="center">')
-    A(f'<img src="assets/telemetry.svg" width="846" alt="Charts from live GitHub data: {act["commits"]} commits in the last 12 months across 53 weeks, and language share {lang_txt}.">')
+    A(f'<img src="{GRS_STATS.replace("&", "&amp;")}" width="468" align="top" alt="Live GitHub stats for lunalully: stars, commits in the last year, pull requests and repositories contributed to">'
+      f'<img src="{GRS_LANGS.replace("&", "&amp;")}" width="340" align="top" alt="Live most-used languages across lunalully public repositories">')
     A("</p>")
     A("")
-    dots = []
-    for it in lang["items"]:
-        slug = it["name"].lower().replace(" ", "-")
-        dots.append(f'{img(f"tech/dot-{slug}.svg", 11, "")} {it["name"]} <strong>{it["pct"]:.1f}%</strong>')
     A('<p align="center">')
-    A("&nbsp;&nbsp; ".join(dots))
+    A(f'<img src="{SHIELDS_REPOS.replace("&", "&amp;")}" height="20" alt="Live public repository count (GitHub API)">')
+    A("&nbsp;")
+    A(f'<img src="{SHIELDS_FOLLOWERS.replace("&", "&amp;")}" height="20" alt="Live follower count (GitHub API)">')
+    A("&nbsp;")
+    A(f'<img src="{SHIELDS_CONTRIB.replace("&", "&amp;")}" height="20" alt="Live contributions in the last year (GitHub contributions API)">')
     A("</p>")
     A("")
-    A(f'<p align="center"><sub>Live data from the GitHub GraphQL API — public repositories &amp; last 12 months · updated {updated}</sub></p>')
+    A('<p align="center">')
+    A('<img src="assets/live-feed.gif" width="464" alt="Animated live feed: a cyberpunk operator with mint hair and glowing goggles fires an energy weapon in a neon alley — LIVE FEED // OPERATOR, REC, STREAM 01.">')
+    A("</p>")
+    A("")
+    A('<p align="center"><sub>Stats cards: github-readme-stats · live counters: shields.io dynamic JSON (~2 min cache) · <code>LIVE FEED</code>: local animated loop</sub></p>')
     A("")
     A(divider())
     A("")
@@ -252,9 +269,9 @@ def build_readme(data) -> str:
     A(f"## {badge(7)} 07 // UPLINK")
     A("")
     A('<p align="center">')
-    A(f'<a href="{URL_GITHUB}">{img("icon-github.svg", 24, "")} <kbd>GitHub</kbd></a>'
-      f'&nbsp;&nbsp;&nbsp;<a href="{URL_LINKEDIN}">{img("icon-linkedin.svg", 24, "")} <kbd>LinkedIn</kbd></a>'
-      f'&nbsp;&nbsp;&nbsp;<a href="{URL_PORTFOLIO}">{img("icon-portfolio.svg", 24, "")} <kbd>Portfolio</kbd></a>')
+    A(f'<a href="{URL_GITHUB}">{img("assets/icon-github.svg", 24, "")} <kbd>GitHub</kbd></a>'
+      f'&nbsp;&nbsp;&nbsp;<a href="{URL_LINKEDIN}">{img("assets/icon-linkedin.svg", 24, "")} <kbd>LinkedIn</kbd></a>'
+      f'&nbsp;&nbsp;&nbsp;<a href="{URL_PORTFOLIO}">{img("assets/icon-portfolio.svg", 24, "")} <kbd>Portfolio</kbd></a>')
     A("</p>")
     A("")
     A('<p align="center"><img src="assets/footer-ornament.svg" width="846" alt=""></p>')
@@ -265,15 +282,14 @@ def build_readme(data) -> str:
 
 
 def build_all():
-    data = json.load(open(DATA_PATH, encoding="utf-8"))
     clean_assets()
-    build_svgs(data)
-    readme = build_readme(data)
+    build_svgs()
+    readme = build_readme()
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as fh:
         fh.write(readme)
-    return data
+    return readme
 
 
 if __name__ == "__main__":
-    d = build_all()
-    print("assets + README built |", "commits", d["activity"]["commits"], "repos", d["profile"]["public_repos"], "stars", d["profile"]["stars"])
+    build_all()
+    print("assets + README built")
