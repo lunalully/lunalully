@@ -67,7 +67,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luna Ferreira Reges — README preview ({mode})</title>
+<title>HEXRA — README preview ({mode})</title>
 <style>{css}</style>
 <style>
   html, body {{ margin: 0; padding: 0; }}
@@ -76,7 +76,7 @@ PAGE = """<!doctype html>
   .page {{ max-width: 1280px; margin: 0 auto; padding: 24px 16px 60px; }}
   .fake-profile {{ display: flex; gap: 14px; align-items: center; margin: 0 0 16px; font-size: 13px; color: {muted}; }}
   .fake-profile .av {{ width: 32px; height: 32px; border-radius: 50%;
-                       background: linear-gradient(135deg, #a855f7, #00f5ff); }}
+                       background: linear-gradient(135deg, #7136a5, #241336); }}
   .fake-profile b {{ color: {fg}; font-size: 15px; }}
   .profile-box {{ border: 1px solid {border}; border-radius: 6px; background: {box_bg}; padding: 24px 32px 32px; }}
   .readme-head {{ display: flex; align-items: center; gap: 8px; color: {muted}; font-size: 13px;
@@ -95,7 +95,7 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <div class="page">
-  <div class="fake-profile"><div class="av"></div><div><b>Luna Ferreira Reges</b> <span>lunalully</span></div></div>
+  <div class="fake-profile"><div class="av"></div><div><b>Hexra</b> <span>lunalully</span></div></div>
   <div class="profile-box">
     <div class="readme-head"><span>&#128196;</span><span><b>lunalully</b> <span class="slash">/</span> <b>README.md</b></span></div>
     <article class="markdown-body">

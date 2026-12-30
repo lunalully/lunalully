@@ -21,32 +21,34 @@ ASSETS = os.path.join(ROOT, "assets")
 ART = os.path.join(ROOT, "tools", "art")
 
 # ---------------------------------------------------------------------------
-# palette — neon cyberpunk / underground security interface
+# palette — dark purple / stealth / OPSEC
+#   #08060D deep black · #120B1C deep violet · #241336 closed purple
+#   #7136A5 primary violet · #A78BC5 lilac · #A09AA8 cold grey · #E8E3ED soft white
 # ---------------------------------------------------------------------------
-BG = "#08090D"        # deep black
-BG2 = "#101018"       # graphite
-VIOLET = "#A855F7"    # primary neon (dominant)
-MAGENTA = "#E040FB"   # secondary neon
-CYAN = "#00F5FF"      # electric cyan accent
-GREEN = "#39FF88"     # terminal green accent
-ORANGE = "#FF9F43"    # alerts / strategic details
-TEXT = "#E8E8F0"      # cold white
-MUTED = "#8B93A8"     # blue-gray secondary text
+BG = "#08060D"        # deep black
+BG2 = "#120B1C"       # dark violet ground
+VIOLET = "#7136A5"    # primary violet (accent)
+MAGENTA = "#8A5BB0"   # muted orchid (secondary accent)
+CYAN = "#A78BC5"      # discreet lilac
+GREEN = "#C4ADD9"     # pale lilac (status / micro accents)
+ORANGE = "#8E7BA6"    # muted violet-grey
+TEXT = "#E8E3ED"      # soft white
+MUTED = "#A09AA8"     # cold grey secondary text
 
-# derived tints (same families, no new hues)
-VIOLET_HI = "#D4B0FF"
-VIOLET_MID = "#8B3DF0"
-VIOLET_DEEP = "#6D28D9"
-VIOLET_DARK = "#3B1670"
-VIOLET_INK = "#170B2C"
-MAGENTA_DK = "#7A1F8C"
-CYAN_DK = "#0B5E66"
-GREEN_DK = "#0F5C3A"
-ORANGE_DK = "#6E3F14"
-INK = "#0B0C14"
-LINE = "#252838"
-DIM = "#5F6780"
-PANEL = "#0C0D15"
+# derived tints (same family, no new hues)
+VIOLET_HI = "#C9B5E0"
+VIOLET_MID = "#8A4DBE"
+VIOLET_DEEP = "#4A2370"
+VIOLET_DARK = "#241336"
+VIOLET_INK = "#120B1C"
+MAGENTA_DK = "#3F2556"
+CYAN_DK = "#3A3048"
+GREEN_DK = "#3A2E4A"
+ORANGE_DK = "#352A47"
+INK = "#0B0712"
+LINE = "#241336"
+DIM = "#6D6478"
+PANEL = "#120B1C"
 
 W = 846
 
@@ -382,7 +384,7 @@ ICON_WRENCH = (
 )
 ICON_NINJA = (
     '<path d="M12 2.4 20.2 5.4v6.1c0 5.1-3.3 8.9-8.2 10.9C7.1 20.4 3.8 16.6 3.8 11.5V5.4L12 2.4z" fill="currentColor"/>'
-    '<path d="M6.4 13.6c.5-4.3 2.6-7.1 5.6-7.1s5.1 2.8 5.6 7.1c-1.3-1-2.4-1.5-3.6-1.7L12 10.2l-2 1.7c-1.2.2-2.3.7-3.6 1.7z" fill="#0B0C14"/>'
+    '<path d="M6.4 13.6c.5-4.3 2.6-7.1 5.6-7.1s5.1 2.8 5.6 7.1c-1.3-1-2.4-1.5-3.6-1.7L12 10.2l-2 1.7c-1.2.2-2.3.7-3.6 1.7z" fill="#08060D"/>'
     '<path d="M8.3 12.7c1.2.5 2.4.7 3.7.7s2.5-.2 3.7-.7" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>'
 )
 ICON_ARROW = (
@@ -393,5 +395,5 @@ ICON_GITHUB = (
 )
 ICON_LINKEDIN = (
     '<rect x="2" y="2" width="20" height="20" rx="3.2" fill="currentColor"/>'
-    '<path d="M6.9 9.6h2.9v9H6.9zM8.35 5.5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4zM11.6 9.6h2.8v1.3c.5-.8 1.6-1.6 3.2-1.6 2.4 0 3.4 1.5 3.4 4.1v5.2h-2.9v-4.7c0-1.4-.5-2.3-1.6-2.3-1.2 0-2 .8-2 2.3v4.7h-2.9z" fill="#0B0C14"/>'
+    '<path d="M6.9 9.6h2.9v9H6.9zM8.35 5.5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4zM11.6 9.6h2.8v1.3c.5-.8 1.6-1.6 3.2-1.6 2.4 0 3.4 1.5 3.4 4.1v5.2h-2.9v-4.7c0-1.4-.5-2.3-1.6-2.3-1.2 0-2 .8-2 2.3v4.7h-2.9z" fill="#08060D"/>'
 )

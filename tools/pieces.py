@@ -75,7 +75,7 @@ def build_divider():
         + circle(772, 8.2, 2.0, fill=GREEN, opacity=0.85)
     )
     c.add(glow(c, rh, 2.4, 0.5))
-    c.add(c.text(STM, 782, 10.6, "0x7F", 7.4, "#6F7A96", ls=1.2))
+    c.add(c.text(STM, 782, 10.6, "0x7F", 7.4, MUTED, ls=1.2))
     c.save("divider.svg")
 
 
@@ -202,7 +202,7 @@ def tech_chip(c: Canvas, kind: str, x: float, y: float, s: float):
     elif kind == "git":
         art = base("#201210", "#F0503A", 0.5, 0.16) + brand_art("git", lx, ly, inner, "#F0503A")
     elif kind == "github":
-        art = base("#101018", "#A855F7", 0.5, 0.1) + brand_art("github", lx, ly, inner, "#E8E8F0")
+        art = base("#101018", "#7136A5", 0.5, 0.1) + brand_art("github", lx, ly, inner, "#E8E8F0")
     else:
         raise KeyError(kind)
     return art
@@ -242,14 +242,14 @@ def build_field_notes():
     Wc, Hc = 846, 188
     c = Canvas(
         Wc, Hc,
-        "Field notes — neon night street with shrine lanterns and a café sign, with a blindfolded swordswoman holding a crimson neon blade",
+        "Field notes — dark purple night street with lanterns and a café sign, with a blindfolded swordswoman holding a blade",
     )
     c.d(f'<clipPath id="fnClip"><rect x="0.5" y="0.5" width="{Wc - 1}" height="{Hc - 1}" rx="10"/></clipPath>')
     uri = data_uri("field-art.webp", "image/webp")
     out = ['<g clip-path="url(#fnClip)">']
     out.append(f'<image href="{uri}" x="0" y="0" width="{Wc}" height="{Hc}" preserveAspectRatio="xMidYMid slice"/>')
     # ultra-subtle scanlines to tie the raster into the interface
-    c.d('<pattern id="fnScan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#A855F7" opacity="0.055"/></pattern>')
+    c.d('<pattern id="fnScan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#7136A5" opacity="0.055"/></pattern>')
     out.append(rect(0, 0, Wc, Hc, fill="url(#fnScan)"))
     # bottom HUD strip tick ruler
     ticks = []
@@ -266,10 +266,10 @@ def build_field_notes():
     )
     out.append(glow(c, br, 2.4, 0.45))
     out.append(br)
-    hud = c.text(STM, 22, 30, ">_", 11.5, GREEN, ls=0.4)
-    hud += c.text(STM, 520, 30, "// FIELD.LOG", 8.6, "#B4BDD4", ls=1.7)
-    hud += line(604, 27, 638, 27, CYAN, 1.1, 0.7, cap="butt")
-    hud += circle(646, 27, 2.0, fill=MAGENTA, opacity=0.9)
+    hud = c.text(STM, 22, 30, ">_", 11.5, VIOLET_HI, ls=0.4)
+    hud += c.text(STM, 520, 30, "// FIELD.LOG", 8.6, VIOLET_HI, ls=1.7)
+    hud += line(604, 27, 638, 27, VIOLET, 1.1, 0.7, cap="butt")
+    hud += circle(646, 27, 2.0, fill=VIOLET_HI, opacity=0.9)
     out.append(hud)
     out.append("</g>")
     c.add(*out)

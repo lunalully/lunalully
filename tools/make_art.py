@@ -8,6 +8,9 @@ Dev-only helper (needs Pillow, numpy and `rembg` with onnxruntime):
 
 The processed files (tools/art/*.webp) and the source metadata
 (tools/art/CREDITS.md) are committed, so normal builds only need `fonttools`.
+NOTE: the committed WebPs are in the current dark-purple stealth grade.
+This script produces the older neon grade; run `python3 tools/regrade_art.py`
+afterwards to bring the cut-outs/composite back to the purple duotone palette.
 
 Sources (Wallhaven, see CREDITS.md):
     q2x3w7  https://wallhaven.cc/w/q2x3w7   -> kunoichi.webp  (hero banner)

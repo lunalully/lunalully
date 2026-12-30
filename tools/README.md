@@ -3,39 +3,40 @@
 Everything in `assets/` and `README.md` is generated from this folder
 (`python3 tools/build.py`). Edit the source here, not the generated files.
 
-## Architecture (hybrid README)
+## Architecture (minimal dark-purple profile README)
 
-* **Real, selectable text** — headings, paragraphs, lists, tool names, project
-  descriptions, links and the closing tagline are Markdown/HTML in `README.md`
-  and render with GitHub's native Primer styles (themes, mobile wrapping,
-  screen readers).
-* **Custom local assets** — hero banner, section dividers, inline section
-  badges, discipline/project/uplink chips, official tech logos, the sourced
-  field-notes scene and the footer ornament are SVG (text inside SVG converted
-  to outlines); the telemetry **LIVE FEED** is an animated GIF.
-* **Live telemetry (request-time images)** — 06 // TELEMETRY embeds:
-  * `github-readme-stats` stats + top-languages cards (palette-themed),
-  * `shields.io` dynamic-JSON counters (PUBLIC REPOS / FOLLOWERS from
-    `api.github.com/users/lunalully`, CONTRIBUTIONS · 1Y from
-    `github-contributions-api.jogruber.de`, ~2 min cache),
-  * `assets/live-feed.gif` (local, palette-graded loop inside a HUD panel).
-  Nothing numeric is hard-coded or needs a scheduled commit workflow.
+* **Real, selectable text** — the six sections (PROFILE, EXPERTISE, TOOLING,
+  SELECTED WORK, FIELD NOTES, UPLINK) are plain Markdown/HTML in `README.md`
+  and follow GitHub's native theme, mobile wrapping and accessibility.
+* **Local-only visuals** — hero banner, field-notes strip, the animated
+  `LIVE FEED` GIF and the GitHub/LinkedIn icon chips are local assets. The
+  README embeds no third-party images, counters or scripts: no tracking
+  pixels, no external uptime dependency, nothing fetched off-GitHub.
+* **Identity** — dark purple / stealth palette defined in `svgkit.py`:
+  `#08060D`, `#120B1C`, `#241336`, `#7136A5`, `#A78BC5`, `#A09AA8`, `#E8E3ED`.
+* **Legacy assets preserved** — old badges, dividers, tech logos, dots,
+  discipline/project icons and footer ornament are still generated in
+  `assets/` (nothing was deleted); they are simply no longer referenced by
+  `README.md`.
+* **OPSEC** — README copy uses the HEXRA / @lunalully handle only; no full
+  personal name, e-mail, online-status chrome or third-party embeds.
 
 ## Files
 
 | file | purpose |
 | --- | --- |
-| `build.py` | Cleans `assets/`, builds every SVG, copies `live-feed.gif`, writes `README.md` (text + live telemetry URLs). |
-| `banner.py` | `assets/banner.svg` (846×266): vector neo-Tokyo scene + embedded `kunoichi.webp` + HUD typography. |
-| `pieces.py` | `divider.svg`, `badge-01..07.svg`, icon chips, `tech/*.svg` (official logos + Simple Icons), `dot-*.svg`, `field-notes.svg`, `footer-ornament.svg`. |
-| `svgkit.py` | Outline-text renderer (fontTools), palette tokens, gradients/filters, vector icon library. |
+| `build.py` | Cleans `assets/`, builds every SVG, copies `live-feed.gif`, writes `README.md`. |
+| `banner.py` | `assets/banner.svg` (846×240): purple moon + pagoda scene, duotone kunoichi, HEXRA wordmark, terminal prompt. |
+| `pieces.py` | Legacy badges/dividers/dots/icons/tech logos/footer + the field-notes strip frame/HUD. |
+| `svgkit.py` | Outline-text renderer (fontTools), palette tokens, SVG primitives, icon library. |
 | `brand_icons.py` | Brand glyph paths from [Simple Icons](https://simpleicons.org) (CC0-1.0). |
-| `make_art.py` | Dev: sources → `art/kunoichi.webp`, `art/samurai.webp`, `art/field-art.webp` (rembg + palette grading + composite). |
-| `make_logos.py` | Dev: official logo crops → `art/logos/*.png` (96 px transparent, embedded in the chips). |
-| `make_feed.py` | Dev: Pinterest loop → palette-graded HUD `art/live-feed.gif`. |
+| `regrade_art.py` | Dev: regrades committed `tools/art/*` rasters and `live-feed.gif` to the purple stealth palette (duotone + rebuilt HUD). |
+| `make_art.py` | Dev: original sources → `kunoichi.webp`, `samurai.webp`, `field-art.webp` (then run `regrade_art.py`). |
+| `make_feed.py` | Dev: Pinterest loop → HUD `live-feed.gif` (then run `regrade_art.py feed`). |
+| `make_logos.py` | Dev: official logo crops → `tools/art/logos/*.png`. |
 | `art/` | Committed processed assets (`*.webp`, `live-feed.gif`, `logos/`) + `CREDITS.md`. |
-| `preview.py` | POSTs README to **GitHub's Markdown API** (real GFM + sanitizer), saves `preview/github-rendered.html` and wraps it in Primer CSS at the 846 px profile column (`preview-dark/light.html`). Needs `GITHUB_TOKEN`/`gh`, or reuses the cached fragment. |
-| `validate.py` | Static + rendered-HTML checks (real text, links, local assets, SVG hygiene/palette, live endpoints with `--online`). |
+| `preview.py` | POSTs `README.md` to **GitHub's Markdown API** (real GFM + sanitizer) → `preview/github-rendered.html`, `preview-dark/light.html`. |
+| `validate.py` | Static + rendered-HTML checks; `--online` also checks the profile links. |
 | `fonts/` | TTFs for outlined SVG text (OFL). |
 | `vendor/` | `github-markdown-css` (MIT) for local previews. |
 | `render_svg.py` | Dev: rasterise one SVG via headless Chromium (Pillow). |
@@ -43,29 +44,35 @@ Everything in `assets/` and `README.md` is generated from this folder
 ## Rebuild & validate
 
 ```bash
-python3 tools/build.py                   # assets/** + README.md (needs fonttools)
-python3 tools/preview.py                 # GitHub Markdown API render -> preview/*.html
-python3 tools/validate.py --online       # static checks + live telemetry endpoints
+python3 -m pip install --user fonttools     # build dependency
+python3 tools/build.py                      # assets/** + README.md
+python3 tools/preview.py                    # GitHub Markdown API render -> preview/*.html
+python3 tools/validate.py --online          # static, rendered and link checks
 ```
 
-CI (`.github/workflows/build.yml`) runs `build.py` (asserts the generated files
-are deterministic), `preview.py` and `validate.py --online` on pushes/PRs.
-`preview/preview.png` is a manually refreshed screenshot of the rendered
-README.
+`regrade_art.py` only needs Pillow + numpy and the committed `tools/art/*`
+files (pass `--restore` to bring back the pre-regrade versions from git HEAD).
+CI (`.github/workflows/build.yml`) runs `build.py` (asserts the generated
+files are deterministic), `preview.py` and `validate.py --online` on
+pushes/PRs. `preview/preview.png` is a manually refreshed 846 px screenshot of
+the rendered README.
 
 ## GitHub constraints handled
 
 * GitHub strips `<style>`, inline `style`, `<script>`, JS and inline `<svg>`,
-  and loads no external CSS/fonts inside README content — so all custom neon
-  styling lives in SVG/GIF assets while content stays real text.
+  and loads no external CSS/fonts inside README content — custom styling lives
+  in SVG/GIF assets while all content stays real text.
 * Verified preserved by GitHub's sanitizer (`POST /markdown`): `<p align>`,
-  `<img align="absmiddle" width height alt>`, `<kbd>`, `<a href>`, `<sub>`,
-  `<strong>`, fenced code blocks and blockquotes.
-* Mobile: no HTML tables; inline chips wrap; wide SVGs and GIF scale with
+  `<img width alt>`, `<a href>`, `<strong>`, blockquotes and inline code.
+* Mobile: no HTML tables; inline chips wrap; wide SVGs and the GIF scale with
   `max-width: 100%`.
 
-## Privacy
+## Notes
 
-The repository stays **private** until Luna explicitly authorises making
-`lunalully/lunalully` public (profile READMEs only render on the public
-profile when the repo is public).
+* The old live stats cards (github-readme-stats) and shields.io counters were
+  removed on purpose: they clashed with the palette, duplicated "telemetry"
+  copy and added third-party requests. The animated `live-feed.gif` was kept.
+* The Portfolio link was removed from the README because
+  `https://lunalully.github.io/Cybersecurity-Portifolio/` returned 404 (the
+  repo is currently private / Pages disabled). Re-add it to `build_readme()`
+  once the site is published; `assets/icon-portfolio.svg` is still generated.

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """make_feed.py — turn the sourced Pinterest loop (pin.gif, 540x304, 29 frames)
-into the palette-graded, HUD-framed live-feed GIF used in the TELEMETRY section.
+into the palette-graded, HUD-framed live-feed GIF used as the closing visual.
+NOTE: this is the legacy neon pipeline. The committed GIF uses the rebuilt
+dark-purple HUD and duotone grade from `tools/regrade_art.py feed`.
 
 Dev-only (needs Pillow + numpy). Output: tools/art/live-feed.gif (copied to
 assets/ by tools/build.py).
