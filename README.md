@@ -23,6 +23,10 @@ Offensive security: **web application penetration testing** and **API security a
 
 **Koffuster**: active enumeration in KOF. Directory, DoH subdomain, vhost, FUZZ, S3/GCS bucket and read-only TFTP checks; never exploits. [source](https://github.com/lunalully/koffuster)
 
+**Lubash**: Google Dorking file finder in Bash. Searches public files by domain and extension across Google, Bing RSS and DuckDuckGo, then downloads and organizes the results. [source](https://github.com/lunalully/Lubash)
+
+**ANON**: public-source digital identity intelligence in Go. Username, name and email OSINT with native collection, SQLite correlation and reports. [source](https://github.com/lunalully/anon-)
+
 [Explore repositories](https://github.com/lunalully?tab=repositories)
 
 <p align="center">

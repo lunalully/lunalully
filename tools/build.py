@@ -29,6 +29,8 @@ URL_GITHUB = "https://github.com/lunalully"
 URL_REPOS = "https://github.com/lunalully?tab=repositories"
 URL_LUNATIC = "https://github.com/lunalully/lunatic"
 URL_KOFFUSTER = "https://github.com/lunalully/koffuster"
+URL_LUBASH = "https://github.com/lunalully/Lubash"
+URL_ANON = "https://github.com/lunalully/anon-"
 URL_LINKEDIN = "https://www.linkedin.com/in/luna-ferreira-reges/"
 
 # ---------------------------------------------------------------------------
@@ -88,6 +90,10 @@ def build_readme() -> str:
     A(f"**Lunatic**: passive subdomain reconnaissance in Go. Third-party OSINT only; never scans, resolves or sends requests to the target. [source]({URL_LUNATIC})")
     A("")
     A(f"**Koffuster**: active enumeration in KOF. Directory, DoH subdomain, vhost, FUZZ, S3/GCS bucket and read-only TFTP checks; never exploits. [source]({URL_KOFFUSTER})")
+    A("")
+    A(f"**Lubash**: Google Dorking file finder in Bash. Searches public files by domain and extension across Google, Bing RSS and DuckDuckGo, then downloads and organizes the results. [source]({URL_LUBASH})")
+    A("")
+    A(f"**ANON**: public-source digital identity intelligence in Go. Username, name and email OSINT with native collection, SQLite correlation and reports. [source]({URL_ANON})")
     A("")
     A(f"[Explore repositories]({URL_REPOS})")
     A("")

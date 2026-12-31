@@ -32,6 +32,8 @@ REQUIRED_LINKS = {
     "https://github.com/lunalully?tab=repositories",
     "https://github.com/lunalully/lunatic",
     "https://github.com/lunalully/koffuster",
+    "https://github.com/lunalully/Lubash",
+    "https://github.com/lunalully/anon-",
     "https://www.linkedin.com/in/luna-ferreira-reges/",
 }
 ALLOWED_LINKS = REQUIRED_LINKS
@@ -81,6 +83,10 @@ REAL_TEXT = [
     "Koffuster", "active enumeration in KOF",
     "Directory, DoH subdomain, vhost, FUZZ, S3/GCS bucket and read-only TFTP checks",
     "never exploits",
+    "Lubash", "Google Dorking file finder in Bash",
+    "Google, Bing RSS and DuckDuckGo",
+    "ANON", "public-source digital identity intelligence in Go",
+    "SQLite correlation and reports",
     # links + closing
     "Explore repositories", "GitHub", "LinkedIn",
     "INDEPENDENT THINKING · TECHNICAL EVIDENCE · OFFENSIVE RESEARCH",
