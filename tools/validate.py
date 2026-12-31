@@ -71,22 +71,18 @@ SECTION_TITLES = [
 REAL_TEXT = [
     # profile
     "offensive security", "web application penetration testing", "API security assessments",
-    "authentication & authorization", "attack surface analysis", "vulnerability research",
-    "custom tooling and workflow automation",
-    "Web AppSec", "API Security", "AppSec", "Offensive Research",
-    "Python", "Go", "Bash", "C", "JavaScript", "PHP",
-    "Burp Suite", "Caido", "OWASP ZAP", "SQLMap", "Nuclei",
-    "Nmap", "Subfinder", "httpx", "Katana", "ffuf", "Gobuster",
-    "Linux", "Docker", "Git",
+    "authentication and authorization", "attack surface analysis", "vulnerability research",
+    "Favorite tools:", "hexra recon, caido, ffuf, masscan, httpx",
+    "Stack:", "C, Bash, Go e Python",
     "Less assumptions. More requests. More evidence.",
     # selected work
-    "Lunatic", "passive subdomain reconnaissance in Go", "third-party OSINT only",
+    "Lunatic", "passive subdomain reconnaissance in Go", "Third-party OSINT only",
     "never scans, resolves or sends requests to the target",
     "Koffuster", "active enumeration in KOF",
-    "directory, DoH subdomain, vhost, FUZZ, S3/GCS bucket and read-only TFTP checks",
+    "Directory, DoH subdomain, vhost, FUZZ, S3/GCS bucket and read-only TFTP checks",
     "never exploits",
     # links + closing
-    "Explore repositories", "LinkedIn",
+    "Explore repositories", "GitHub", "LinkedIn",
     "INDEPENDENT THINKING · TECHNICAL EVIDENCE · OFFENSIVE RESEARCH",
 ]
 
@@ -169,6 +165,11 @@ def check_readme(problems, report):
     missing_titles = [s for s in SECTION_TITLES if s.lower() not in low]
     if missing_titles:
         problems.append(f"missing real section headings: {missing_titles}")
+
+    # Typography: no em/en dashes in the README (house style).
+    for dash in ("\u2014", "\u2013"):
+        if dash in src:
+            problems.append(f"dash character {dash!r} found in README")
 
     # OPSEC: no personal identifiers in the visible README / source text.
     for secret in FORBIDDEN_TEXT:
