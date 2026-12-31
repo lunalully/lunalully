@@ -5,9 +5,11 @@ Everything in `assets/` and `README.md` is generated from this folder
 
 ## Architecture (minimal dark-purple profile README)
 
-* **Real, selectable text** — the six sections (PROFILE, EXPERTISE, TOOLING,
-  SELECTED WORK, FIELD NOTES, UPLINK) are plain Markdown/HTML in `README.md`
-  and follow GitHub's native theme, mobile wrapping and accessibility.
+* **Real, selectable text** — only two compact sections (`// PROFILE` and
+  `// SELECTED WORK`) plus a closing contact row; everything is plain
+  Markdown/HTML in `README.md` and follows GitHub's native theme, mobile
+  wrapping and accessibility. Media (field-notes strip + LIVE FEED GIF) sits
+  between the selected work and the contact row, without extra headings.
 * **Local-only visuals** — hero banner, field-notes strip, the animated
   `LIVE FEED` GIF and the GitHub/LinkedIn icon chips are local assets. The
   README embeds no third-party images, counters or scripts: no tracking

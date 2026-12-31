@@ -4,43 +4,20 @@
 <img src="assets/banner.svg" width="846" alt="HEXRA — Web / API security research. Dark purple banner: masked kunoichi under a violet moon and pagoda silhouette, terminal prompt reading lunalully@hexra:~$ whoami.">
 </p>
 
-## 01 // PROFILE
+## // PROFILE
 
-**Offensive security** — web application penetration testing and API security assessments. I work across authentication and authorization, attack surface analysis and vulnerability research: building custom tooling, automating workflows and studying how software breaks.
+Offensive security — **web application penetration testing** and **API security assessments**. Authentication & authorization, attack surface analysis, vulnerability research; custom tooling and workflow automation.
+
+**Focus** — Web AppSec · API Security · AppSec · Offensive Research<br>
+**Stack** — Python · Go · Bash · C · JavaScript · PHP · Burp Suite · Caido · OWASP ZAP · SQLMap · Nuclei · Nmap · Subfinder · httpx · Katana · ffuf · Gobuster · Linux · Docker · Git
 
 > **Less assumptions. More requests. More evidence.**
 
-## 02 // EXPERTISE
+## // SELECTED WORK
 
-- **Web Application Security** — authentication & session management · authorization & access control · IDOR / BOLA · business logic · injection · client-side security
-- **API Security** — REST API security · endpoint discovery · authentication & authorization testing · API attack surface analysis
-- **Application Security** — vulnerability assessment · security testing · security misconfigurations · JavaScript analysis · HTTP protocol analysis
-- **Offensive Research** — reconnaissance · exploitation research · custom tooling · red team operations · malware research
+**Lunatic** — passive subdomain reconnaissance in Go: third-party OSINT only; never scans, resolves or sends requests to the target. [source →](https://github.com/lunalully/lunatic)
 
-## 03 // TOOLING
-
-- **Languages** — `Python` · `Go` · `Bash` · `C` · `JavaScript` · `PHP`
-- **Web & API** — `Burp Suite` · `Caido` · `OWASP ZAP` · `SQLMap` · `Nuclei`
-- **Reconnaissance** — `Nmap` · `Subfinder` · `httpx` · `Katana` · `ffuf` · `Gobuster`
-- **Systems** — `Linux` · `Docker` · `Git` · `GitHub`
-
-## 04 // SELECTED WORK
-
-### Lunatic
-
-`passive recon` · `Go` · [source →](https://github.com/lunalully/lunatic)
-
-Passive subdomain reconnaissance written in **Go** — queries third-party OSINT sources only (Certificate Transparency, web archives, passive DNS, asset search engines) and never scans, brute-forces, resolves or sends HTTP requests to the target.
-
-### Koffuster
-
-`active enumeration` · `KOF` · [source →](https://github.com/lunalully/koffuster)
-
-Active enumeration utility for the terminal, written in **KOF** — six modes in one binary: directory, DNS-over-HTTPS subdomain, vhost, `FUZZ` payload, S3/GCS bucket and read-only TFTP checks. It reports enumeration findings and never exploits anything.
-
-## 05 // FIELD NOTES
-
-Technical experiments, security assessments, vulnerable environments and notes — in the open on GitHub.
+**Koffuster** — active enumeration in KOF: directory, DoH subdomain, vhost, FUZZ, S3/GCS bucket and read-only TFTP checks; never exploits. [source →](https://github.com/lunalully/koffuster)
 
 [Explore repositories →](https://github.com/lunalully?tab=repositories)
 
@@ -51,8 +28,6 @@ Technical experiments, security assessments, vulnerable environments and notes �
 <p align="center">
 <img src="assets/live-feed.gif" width="420" alt="Animated dark purple live feed: a masked operator aiming a glowing weapon in an alley, framed by a terminal HUD reading LIVE FEED // OPERATOR.">
 </p>
-
-## 06 // UPLINK
 
 <p align="center">
 <a href="https://github.com/lunalully"><img src="assets/icon-github.svg" width="22" alt=""> GitHub</a>&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;<a href="https://www.linkedin.com/in/luna-ferreira-reges/"><img src="assets/icon-linkedin.svg" width="22" alt=""> LinkedIn</a>

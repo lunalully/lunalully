@@ -65,42 +65,28 @@ PRESERVED_ASSETS = {
 MAIN_IMAGES_WITH_ALT = {"assets/banner.svg", "assets/field-notes.svg", "assets/live-feed.gif"}
 
 SECTION_TITLES = [
-    "01 // PROFILE",
-    "02 // EXPERTISE",
-    "03 // TOOLING",
-    "04 // SELECTED WORK",
-    "05 // FIELD NOTES",
-    "06 // UPLINK",
+    "// PROFILE",
+    "// SELECTED WORK",
 ]
 REAL_TEXT = [
     # profile
     "offensive security", "web application penetration testing", "API security assessments",
-    "authentication and authorization", "attack surface analysis", "vulnerability research",
+    "authentication & authorization", "attack surface analysis", "vulnerability research",
+    "custom tooling and workflow automation",
+    "Web AppSec", "API Security", "AppSec", "Offensive Research",
+    "Python", "Go", "Bash", "C", "JavaScript", "PHP",
+    "Burp Suite", "Caido", "OWASP ZAP", "SQLMap", "Nuclei",
+    "Nmap", "Subfinder", "httpx", "Katana", "ffuf", "Gobuster",
+    "Linux", "Docker", "Git",
     "Less assumptions. More requests. More evidence.",
-    # expertise
-    "Web Application Security", "authentication & session management", "authorization & access control",
-    "IDOR / BOLA", "business logic", "injection", "client-side security",
-    "API Security", "REST API security", "endpoint discovery", "authentication & authorization testing",
-    "API attack surface analysis",
-    "Application Security", "vulnerability assessment", "security testing", "security misconfigurations",
-    "JavaScript analysis", "HTTP protocol analysis",
-    "Offensive Research", "reconnaissance", "exploitation research", "custom tooling",
-    "red team operations", "malware research",
-    # tooling
-    "Languages", "Python", "Go", "Bash", "C", "JavaScript", "PHP",
-    "Web & API", "Burp Suite", "Caido", "OWASP ZAP", "SQLMap", "Nuclei",
-    "Reconnaissance", "Nmap", "Subfinder", "httpx", "Katana", "ffuf", "Gobuster",
-    "Systems", "Linux", "Docker", "Git", "GitHub",
     # selected work
-    "Lunatic", "passive recon", "Passive subdomain reconnaissance written in Go",
-    "Certificate Transparency", "web archives", "passive DNS", "asset search engines",
-    "never scans, brute-forces, resolves or sends HTTP requests to the target",
-    "Koffuster", "active enumeration", "KOF", "six modes in one binary",
-    "directory, DNS-over-HTTPS subdomain, vhost", "FUZZ", "S3/GCS bucket", "read-only TFTP checks",
-    "It reports enumeration findings and never exploits anything.",
-    # field notes + uplink
-    "Explore repositories", "Technical experiments, security assessments, vulnerable environments",
-    "LinkedIn",
+    "Lunatic", "passive subdomain reconnaissance in Go", "third-party OSINT only",
+    "never scans, resolves or sends requests to the target",
+    "Koffuster", "active enumeration in KOF",
+    "directory, DoH subdomain, vhost, FUZZ, S3/GCS bucket and read-only TFTP checks",
+    "never exploits",
+    # links + closing
+    "Explore repositories", "LinkedIn",
     "INDEPENDENT THINKING · TECHNICAL EVIDENCE · OFFENSIVE RESEARCH",
 ]
 
@@ -174,7 +160,7 @@ def check_readme(problems, report):
     visible = strip_visible_text(src)
     words = visible.split()
     report.append(f"README: {len(src.splitlines())} lines, {len(scan.imgs)} images, ~{len(words)} words of real visible text")
-    if len(words) < 180:
+    if len(words) < 90:
         problems.append(f"too little real selectable text ({len(words)} words)")
     low = visible.lower()
     missing = [s for s in REAL_TEXT if s.lower() not in low]
@@ -366,7 +352,7 @@ def check_rendered_github_html(problems, report):
         "external_img": len(re.findall(r'<img[^>]+src="https?://', h)),
     }
     report.append("GitHub Markdown API rendered HTML: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
-    expected = {"h2": 6, "h3": 2, "kbd": 0, "table": 0, "blockquote": 1, "pre": 0, "img": 5, "external_img": 0}
+    expected = {"h2": 2, "h3": 0, "kbd": 0, "table": 0, "blockquote": 1, "pre": 0, "img": 5, "external_img": 0}
     for key, val in expected.items():
         if counts[key] != val:
             problems.append(f"GitHub rendered {key}={counts[key]} (expected {val})")

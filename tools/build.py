@@ -67,69 +67,36 @@ def build_readme() -> str:
     A('<img src="assets/banner.svg" width="846" alt="HEXRA — Web / API security research. Dark purple banner: masked kunoichi under a violet moon and pagoda silhouette, terminal prompt reading lunalully@hexra:~$ whoami.">')
     A("</p>")
     A("")
-    # --------------------------------------------------------------- 01 profile
-    A("## 01 // PROFILE")
+    # --------------------------------------------------------------- profile
+    A("## // PROFILE")
     A("")
-    A("**Offensive security** — web application penetration testing and API security assessments. "
-      "I work across authentication and authorization, attack surface analysis and vulnerability research: "
-      "building custom tooling, automating workflows and studying how software breaks.")
+    A("Offensive security — **web application penetration testing** and **API security assessments**. "
+      "Authentication & authorization, attack surface analysis, vulnerability research; custom tooling and workflow automation.")
+    A("")
+    A("**Focus** — Web AppSec · API Security · AppSec · Offensive Research<br>")
+    A("**Stack** — Python · Go · Bash · C · JavaScript · PHP · Burp Suite · Caido · OWASP ZAP · SQLMap · Nuclei · Nmap · Subfinder · httpx · Katana · ffuf · Gobuster · Linux · Docker · Git")
     A("")
     A("> **Less assumptions. More requests. More evidence.**")
     A("")
-    # ------------------------------------------------------------- 02 expertise
-    A("## 02 // EXPERTISE")
+    # --------------------------------------------------------- selected work
+    A("## // SELECTED WORK")
     A("")
-    A("- **Web Application Security** — authentication & session management · authorization & access control · IDOR / BOLA · business logic · injection · client-side security")
-    A("- **API Security** — REST API security · endpoint discovery · authentication & authorization testing · API attack surface analysis")
-    A("- **Application Security** — vulnerability assessment · security testing · security misconfigurations · JavaScript analysis · HTTP protocol analysis")
-    A("- **Offensive Research** — reconnaissance · exploitation research · custom tooling · red team operations · malware research")
+    A(f"**Lunatic** — passive subdomain reconnaissance in Go: third-party OSINT only; never scans, resolves or sends requests to the target. [source →]({URL_LUNATIC})")
     A("")
-    # -------------------------------------------------------------- 03 tooling
-    A("## 03 // TOOLING")
-    A("")
-    A("- **Languages** — `Python` · `Go` · `Bash` · `C` · `JavaScript` · `PHP`")
-    A("- **Web & API** — `Burp Suite` · `Caido` · `OWASP ZAP` · `SQLMap` · `Nuclei`")
-    A("- **Reconnaissance** — `Nmap` · `Subfinder` · `httpx` · `Katana` · `ffuf` · `Gobuster`")
-    A("- **Systems** — `Linux` · `Docker` · `Git` · `GitHub`")
-    A("")
-    # --------------------------------------------------------- 04 selected work
-    A("## 04 // SELECTED WORK")
-    A("")
-    A("### Lunatic")
-    A("")
-    A(f"`passive recon` · `Go` · [source →]({URL_LUNATIC})")
-    A("")
-    A("Passive subdomain reconnaissance written in **Go** — queries third-party OSINT sources only "
-      "(Certificate Transparency, web archives, passive DNS, asset search engines) and never scans, "
-      "brute-forces, resolves or sends HTTP requests to the target.")
-    A("")
-    A("### Koffuster")
-    A("")
-    A(f"`active enumeration` · `KOF` · [source →]({URL_KOFFUSTER})")
-    A("")
-    A("Active enumeration utility for the terminal, written in **KOF** — six modes in one binary: "
-      "directory, DNS-over-HTTPS subdomain, vhost, `FUZZ` payload, S3/GCS bucket and read-only TFTP checks. "
-      "It reports enumeration findings and never exploits anything.")
-    A("")
-    # ----------------------------------------------------------- 05 field notes
-    A("## 05 // FIELD NOTES")
-    A("")
-    A("Technical experiments, security assessments, vulnerable environments and notes — in the open on GitHub.")
+    A(f"**Koffuster** — active enumeration in KOF: directory, DoH subdomain, vhost, FUZZ, S3/GCS bucket and read-only TFTP checks; never exploits. [source →]({URL_KOFFUSTER})")
     A("")
     A(f"[Explore repositories →]({URL_REPOS})")
     A("")
+    # ----------------------------------------------------------------- media
     A('<p align="center">')
     A('<img src="assets/field-notes.svg" width="846" alt="Dark purple night street with lanterns and a café sign; on the right, a masked swordswoman holding a blade.">')
     A("</p>")
     A("")
-    # -------------------------------------------------------- 06 closing visual
     A('<p align="center">')
     A('<img src="assets/live-feed.gif" width="420" alt="Animated dark purple live feed: a masked operator aiming a glowing weapon in an alley, framed by a terminal HUD reading LIVE FEED // OPERATOR.">')
     A("</p>")
     A("")
-    # ---------------------------------------------------------------- 07 uplink
-    A("## 06 // UPLINK")
-    A("")
+    # --------------------------------------------------------------- contact
     A('<p align="center">')
     A(f'<a href="{URL_GITHUB}">{img("assets/icon-github.svg", 22, "")} GitHub</a>'
       f'&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;<a href="{URL_LINKEDIN}">{img("assets/icon-linkedin.svg", 22, "")} LinkedIn</a>')
